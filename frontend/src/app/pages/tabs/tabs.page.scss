@@ -18,54 +18,26 @@
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  flex-direction: row;
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
+  overflow: hidden;
   box-sizing: border-box;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (min-width: 1024px) {
-    overflow: hidden;
-    scroll-snap-type: none;
-    scroll-behavior: auto;
-
-    > .wa-slide {
-      display: none;
-      scroll-snap-align: none;
-    }
-
-    > .wa-slide.active-slide {
-      display: flex;
-      flex: 1 1 100%;
-      width: 100%;
-      max-width: 100%;
-    }
-  }
 }
 
 .wa-slide {
-  flex: 0 0 100%;
+  display: none;
   width: 100%;
   max-width: 100%;
   height: 100%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   overflow: hidden;
   position: relative;
-  display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  contain: layout;
+
+  &.active-slide {
+    display: flex;
+    flex: 1 1 100%;
+  }
 
   app-dashboard,
   app-visitors,
@@ -95,7 +67,7 @@
   box-sizing: border-box;
 
   @media (min-width: 768px) {
-    height: calc(68px + env(safe-area-inset-bottom, 0px));
+    height: calc(66px + env(safe-area-inset-bottom, 0px));
   }
 
   @media (min-width: 1024px) {
@@ -117,7 +89,7 @@
   height: 3px;
   background: #eab308;
   border-radius: 0 0 3px 3px;
-  transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: transform 0.24s cubic-bezier(0.25, 0.8, 0.25, 1);
   box-shadow: 0 1px 4px rgba(234, 179, 8, 0.45);
 }
 
@@ -135,7 +107,7 @@
   cursor: pointer;
   color: #6b7c6f;
   font-family: inherit;
-  transition: color 0.2s ease, transform 0.15s ease;
+  transition: color 0.18s ease, transform 0.15s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 
@@ -149,35 +121,36 @@
     width: 44px;
     height: 28px;
     border-radius: 14px;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.18s ease;
 
     ion-icon {
-      font-size: 22px;
-      transition: transform 0.2s ease;
+      font-size: 21px;
+      transition: transform 0.18s ease;
     }
 
     @media (min-width: 768px) {
-      width: 56px;
-      height: 32px;
-      border-radius: 16px;
+      width: 54px;
+      height: 30px;
+      border-radius: 15px;
 
       ion-icon {
-        font-size: 24px;
+        font-size: 23px;
       }
     }
   }
 
   .wa-tab-label {
     max-width: 100%;
-    padding: 0 2px;
+    padding: 0 2px 1px;
     font-size: 11px;
     font-weight: 500;
+    line-height: 1.4;
     margin-top: 2px;
     letter-spacing: -0.2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: font-weight 0.2s ease;
+    transition: font-weight 0.18s ease;
 
     @media (min-width: 768px) {
       font-size: 12px;
@@ -192,7 +165,7 @@
       background: rgba(250, 204, 21, 0.3);
 
       ion-icon {
-        transform: scale(1.08);
+        transform: scale(1.06);
       }
     }
 

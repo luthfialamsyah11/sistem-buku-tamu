@@ -78,7 +78,6 @@
           label="Nama Ruangan *"
           labelPlacement="stacked"
           fill="outline"
-          placeholder="Contoh: Ruang Rapat Utama"
           [(ngModel)]="form.room_name"
         ></ion-input>
 
@@ -87,7 +86,6 @@
           label="Lokasi *"
           labelPlacement="stacked"
           fill="outline"
-          placeholder="Lantai 2"
           [(ngModel)]="form.location"
         ></ion-input>
 
@@ -96,6 +94,8 @@
           label="Status Ruangan"
           labelPlacement="stacked"
           fill="outline"
+          cancelText="Batal"
+          okText="Pilih"
           [(ngModel)]="form.status"
         >
           <ion-select-option value="available">Tersedia</ion-select-option>
@@ -108,7 +108,6 @@
           labelPlacement="stacked"
           fill="outline"
           [rows]="2"
-          placeholder="Proyektor, AC, Papan Tulis..."
           [(ngModel)]="form.facilities"
         ></ion-textarea>
       </ion-content>

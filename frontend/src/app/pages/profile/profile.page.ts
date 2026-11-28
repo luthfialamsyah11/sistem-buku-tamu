@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
 import { ApiService } from '../../core/api.service';
@@ -18,6 +18,10 @@ export class ProfilePage implements OnInit, ViewWillEnter {
 
   profile = { nip: '', name: '', phone: '', department: '' };
   pwd = { current_password: '', new_password: '' };
+  readonly showCurrentPwd = signal(false);
+  readonly showNewPwd = signal(false);
+  private isSavingProfile = false;
+  private isSavingPassword = false;
 
   ngOnInit() {
     this.syncForm();
@@ -61,22 +65,55 @@ export class ProfilePage implements OnInit, ViewWillEnter {
   }
 
   async saveProfile() {
+    if (this.isSavingProfile) return;
+    this.sanitizeProfileNip();
+    if (!this.profile.nip.trim() || this.profile.nip.length > 6) {
+      this.ui.toast('NIP wajib diisi (maks. 6 angka)', 'warning');
+      return;
+    }
+    if (!this.profile.name.trim()) {
+      this.ui.toast('Nama lengkap wajib diisi', 'warning');
+      return;
+    }
+
+    this.isSavingProfile = true;
     try {
-      const res = await this.api.put<User>('/profile', this.profile);
+      const payload = {
+        ...this.profile,
+        name: this.profile.name.trim(),
+        phone: this.profile.phone.trim(),
+        department: this.profile.department.trim(),
+      };
+      const res = await this.api.put<User>('/profile', payload);
       this.auth.setUser(res.data);
       this.ui.toast(res.message || 'Profil diperbarui', 'success');
     } catch (err) {
       this.ui.error(err);
+    } finally {
+      this.isSavingProfile = false;
     }
   }
 
   async changePassword() {
+    if (this.isSavingPassword) return;
+    if (!this.pwd.current_password) {
+      this.ui.toast('Password lama wajib diisi', 'warning');
+      return;
+    }
+    if (!this.pwd.new_password || this.pwd.new_password.length < 6) {
+      this.ui.toast('Password baru minimal 6 karakter', 'warning');
+      return;
+    }
+
+    this.isSavingPassword = true;
     try {
       const res = await this.api.put('/profile/password', this.pwd);
       this.pwd = { current_password: '', new_password: '' };
       this.ui.toast(res.message || 'Password diganti', 'success');
     } catch (err) {
       this.ui.error(err);
+    } finally {
+      this.isSavingPassword = false;
     }
   }
 }

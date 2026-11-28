@@ -23,29 +23,27 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
-    <ion-refresher-content></ion-refresher-content>
-  </ion-refresher>
+<ion-content [scrollY]="false">
+  <div class="pinned-page-shell">
+    <div class="scroll-filter-section">
+      <ion-searchbar
+        class="app-search"
+        placeholder="Cari nama tamu, instansi, atau keperluan..."
+        [debounce]="50"
+        [value]="search()"
+        (ionInput)="search.set($any($event).detail.value || '')"
+      ></ion-searchbar>
 
-  <div class="scroll-filter-section">
-    <ion-searchbar
-      class="app-search"
-      placeholder="Cari nama tamu, instansi, atau keperluan..."
-      [debounce]="50"
-      [value]="search()"
-      (ionInput)="search.set($any($event).detail.value || '')"
-    ></ion-searchbar>
+      <ion-segment class="app-segment" [value]="statusFilter()" (ionChange)="statusFilter.set($any($event).detail.value || '')">
+        <ion-segment-button value=""><ion-label>Semua</ion-label></ion-segment-button>
+        <ion-segment-button value="pending"><ion-label>Menunggu</ion-label></ion-segment-button>
+        <ion-segment-button value="checked_in"><ion-label>Di Lokasi</ion-label></ion-segment-button>
+        <ion-segment-button value="checked_out"><ion-label>Selesai</ion-label></ion-segment-button>
+      </ion-segment>
+    </div>
 
-    <ion-segment class="app-segment" [value]="statusFilter()" (ionChange)="statusFilter.set($any($event).detail.value || '')">
-      <ion-segment-button value="">Semua ({{ rawVisitors().length }})</ion-segment-button>
-      <ion-segment-button value="pending">Menunggu</ion-segment-button>
-      <ion-segment-button value="checked_in">Di Lokasi</ion-segment-button>
-      <ion-segment-button value="checked_out">Selesai</ion-segment-button>
-    </ion-segment>
-  </div>
-
-  <div class="page-body">
+    <div class="pinned-scroll-content">
+      <div class="page-body">
 
     <div class="card-grid">
       @for (v of visitors(); track v.id) {
@@ -90,32 +88,42 @@
             }
           </div>
 
-          <div class="card-actions">
-            @if (auth.canManageVisitors() && v.status === 'pending') {
-              <ion-button color="success" size="small" (click)="setStatus(v, 'checked_in')">
-                <ion-icon name="log-in-outline" slot="start"></ion-icon>
-                Check-In
-              </ion-button>
-              <ion-button fill="outline" color="danger" size="small" (click)="setStatus(v, 'rejected')">
-                Tolak
-              </ion-button>
-            }
-            @if (auth.canManageVisitors() && v.status === 'checked_in') {
-              <ion-button color="dark" size="small" (click)="setStatus(v, 'checked_out')">
-                <ion-icon name="log-out-outline" slot="start"></ion-icon>
-                Check-Out
-              </ion-button>
-            }
-            @if (auth.canManageVisitors()) {
-              <ion-button fill="outline" color="primary" size="small" (click)="openForm(v)">
-                <ion-icon name="create-outline" slot="start"></ion-icon>
-                Edit
-              </ion-button>
-              <ion-button fill="outline" color="danger" size="small" (click)="remove(v)">
-                <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
-              </ion-button>
-            }
-          </div>
+          @if (auth.canManageVisitors()) {
+            <div class="card-actions">
+              @if (v.status === 'checked_out') {
+                <div class="completed-lock-info">
+                  <span>Selesai</span>
+                </div>
+                <ion-button fill="outline" color="danger" size="small" class="btn-delete-compact" (click)="remove(v)">
+                  <ion-icon name="trash-outline" slot="start"></ion-icon>
+                  Hapus
+                </ion-button>
+              } @else {
+                @if (v.status === 'pending') {
+                  <ion-button color="success" size="small" (click)="setStatus(v, 'checked_in')">
+                    <ion-icon name="log-in-outline" slot="start"></ion-icon>
+                    Check-In
+                  </ion-button>
+                  <ion-button fill="outline" color="danger" size="small" (click)="setStatus(v, 'rejected')">
+                    Tolak
+                  </ion-button>
+                }
+                @if (v.status === 'checked_in') {
+                  <ion-button color="dark" size="small" (click)="setStatus(v, 'checked_out')">
+                    <ion-icon name="log-out-outline" slot="start"></ion-icon>
+                    Check-Out
+                  </ion-button>
+                }
+                <ion-button fill="outline" color="primary" size="small" (click)="openForm(v)">
+                  <ion-icon name="create-outline" slot="start"></ion-icon>
+                  Edit
+                </ion-button>
+                <ion-button fill="outline" color="danger" size="small" (click)="remove(v)">
+                  <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+                </ion-button>
+              }
+            </div>
+          }
         </div>
       } @empty {
         <div class="empty-state">
@@ -126,6 +134,8 @@
           <p>{{ auth.canManageVisitors() ? 'Klik tombol Tambah di kanan atas untuk mencatat tamu baru.' : 'Belum ada catatan kunjungan tamu.' }}</p>
         </div>
       }
+        </div>
+      </div>
     </div>
   </div>
 
@@ -148,7 +158,6 @@
           label="Nama Lengkap *"
           labelPlacement="stacked"
           fill="outline"
-          placeholder="Contoh: Budi Santoso"
           [(ngModel)]="form.visitor_name"
         ></ion-input>
 
@@ -158,7 +167,6 @@
             label="No. HP / WhatsApp *"
             labelPlacement="stacked"
             fill="outline"
-            placeholder="0812xxxx"
             [(ngModel)]="form.visitor_phone"
           ></ion-input>
 
@@ -167,7 +175,6 @@
             label="Asal Instansi"
             labelPlacement="stacked"
             fill="outline"
-            placeholder="PT Mitra Jaya"
             [(ngModel)]="form.company"
           ></ion-input>
         </div>
@@ -179,7 +186,6 @@
           label="Karyawan / Orang yang Ditemui *"
           labelPlacement="stacked"
           fill="outline"
-          placeholder="Ketik nama orang / bagian yang ditemui"
           [(ngModel)]="form.host_name"
         ></ion-input>
 
@@ -200,7 +206,6 @@
           label="Keperluan Kunjungan *"
           labelPlacement="stacked"
           fill="outline"
-          placeholder="Contoh: Diskusi jaringan server"
           [(ngModel)]="form.purpose"
         ></ion-input>
 
@@ -210,7 +215,6 @@
           labelPlacement="stacked"
           fill="outline"
           [rows]="2"
-          placeholder="Masukkan alamat lengkap tamu"
           [(ngModel)]="form.notes"
         ></ion-textarea>
       </ion-content>

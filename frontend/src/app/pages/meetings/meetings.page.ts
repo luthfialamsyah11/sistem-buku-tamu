@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, MenuController } from '@ionic/angular/lazy';
 import { ApiService } from '../../core/api.service';
@@ -12,41 +12,66 @@ import { SHARED_PIPES, todayStr } from '../../shared/pipes';
   imports: [FormsModule, IonicModule, ...SHARED_PIPES],
   templateUrl: './meetings.page.html',
   styles: `
-    .filter-bar {
+    .filter-date-wrap {
       display: flex;
-      gap: 10px;
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 16px 8px;
       align-items: center;
+      gap: 8px;
+      width: 100%;
       box-sizing: border-box;
 
-      @media (min-width: 768px) {
-        padding: 0 32px 10px;
-      }
-
-      @media (min-width: 1024px) {
-        padding: 0 40px 10px;
+      @media (min-width: 520px) {
+        width: auto;
+        flex-shrink: 0;
       }
     }
 
     .date-input {
       flex: 1;
-      height: 40px;
+      display: flex;
+      align-items: center;
+      height: 38px;
       border-radius: 12px;
-      border: 1px solid var(--app-border);
-      background: var(--app-bg);
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
       padding: 0 12px;
+      margin: 0;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       font-family: inherit;
       color: var(--ion-text-color);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+
+      &::-webkit-date-and-time-value {
+        text-align: left;
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      &::-webkit-datetime-edit {
+        display: inline-flex;
+        align-items: center;
+        padding: 0;
+      }
+
+      &:focus {
+        border-color: #15803d;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+      }
+
+      @media (min-width: 520px) {
+        width: 168px;
+        flex: 0 0 168px;
+      }
 
       @media (min-width: 768px) {
-        max-width: 280px;
-        height: 40px;
-        font-size: 14px;
+        height: 42px;
+        width: 185px;
+        flex: 0 0 185px;
       }
     }
 
@@ -64,7 +89,7 @@ import { SHARED_PIPES, todayStr } from '../../shared/pipes';
     }
   `,
 })
-export class MeetingsPage {
+export class MeetingsPage implements OnInit {
   private api = inject(ApiService);
   private ui = inject(UiService);
   private menuCtrl = inject(MenuController);
@@ -72,6 +97,20 @@ export class MeetingsPage {
 
   private isMeetingsLoading = false;
   private isRoomsLoading = false;
+  private isSaving = false;
+  private isRoomSaving = false;
+
+  ngOnInit() {
+    const cachedMeetings = this.api.peek<Meeting[]>('/meetings');
+    if (cachedMeetings) {
+      this.rawMeetings.set(cachedMeetings);
+    }
+    const cachedRooms = this.api.peek<Room[]>('/rooms');
+    if (cachedRooms) {
+      this.rooms.set(cachedRooms);
+    }
+    this.load();
+  }
 
   openMenu() {
     if (this.auth.isDesktop) {
@@ -135,7 +174,7 @@ export class MeetingsPage {
   emptyForm() {
     return {
       title: '',
-      room_id: 1,
+      room_id: 0,
       meeting_date: todayStr(),
       start_time: '09:00',
       end_time: '10:30',
@@ -158,15 +197,23 @@ export class MeetingsPage {
 
   async load(silent = false) {
     if (!this.auth.isLoggedIn) return;
+    const cachedMeetings = this.api.peek<Meeting[]>('/meetings');
+    if (cachedMeetings && this.rawMeetings().length === 0) {
+      this.rawMeetings.set(cachedMeetings);
+    }
+    const cachedRooms = this.api.peek<Room[]>('/rooms');
+    if (cachedRooms && this.rooms().length === 0) {
+      this.rooms.set(cachedRooms);
+    }
     if (silent && (this.modalOpen() || this.roomModalOpen())) return;
     if (this.isMeetingsLoading) return;
     this.isMeetingsLoading = true;
     try {
-      const res = await this.api.get<Meeting[]>('/meetings');
-      this.rawMeetings.set(res.data);
-      if (this.rooms().length === 0) {
-        this.loadRooms();
-      }
+      const [meetingsRes] = await Promise.all([
+        this.api.get<Meeting[]>('/meetings'),
+        this.loadRooms(),
+      ]);
+      this.rawMeetings.set(meetingsRes.data);
     } catch (err) {
       if (!silent && this.auth.isLoggedIn) this.ui.error(err);
     } finally {
@@ -185,6 +232,10 @@ export class MeetingsPage {
 
   openForm(item?: Meeting) {
     if (item) {
+      if (item.status === 'completed') {
+        this.ui.toast('Jadwal rapat yang sudah selesai tidak dapat diedit', 'warning');
+        return;
+      }
       this.editingId.set(item.id);
       this.form = {
         title: item.title,
@@ -197,7 +248,7 @@ export class MeetingsPage {
     } else {
       this.editingId.set(null);
       this.form = this.emptyForm();
-      const firstAvailable = this.rooms().find((r) => r.status === 'available') ?? this.rooms()[0];
+      const firstAvailable = this.rooms().find((r) => r.status === 'available');
       if (firstAvailable) {
         this.form.room_id = firstAvailable.id;
       }
@@ -206,16 +257,29 @@ export class MeetingsPage {
   }
 
   async save() {
+    if (this.isSaving) return;
     if (!this.form.title.trim()) {
       return this.ui.toast('Judul rapat wajib diisi', 'warning');
     }
     if (!this.form.room_id) {
-      return this.ui.toast('Pilih ruang rapat terlebih dahulu', 'warning');
+      return this.ui.toast('Pilih ruang rapat yang tersedia terlebih dahulu', 'warning');
+    }
+    if (!this.form.meeting_date || !this.form.start_time || !this.form.end_time) {
+      return this.ui.toast('Tanggal dan jam rapat wajib diisi', 'warning');
+    }
+    if (this.form.end_time <= this.form.start_time) {
+      return this.ui.toast('Jam selesai harus lebih besar dari jam mulai', 'warning');
     }
 
+    this.isSaving = true;
     try {
       const id = this.editingId();
-      const payload = { ...this.form, participant_count: 1 };
+      const payload = {
+        ...this.form,
+        title: this.form.title.trim(),
+        description: this.form.description.trim(),
+        participant_count: 1,
+      };
       const res = id
         ? await this.api.put<Meeting>(`/meetings/${id}`, payload)
         : await this.api.post<Meeting>('/meetings', payload);
@@ -225,6 +289,8 @@ export class MeetingsPage {
       this.load();
     } catch (err) {
       this.ui.error(err);
+    } finally {
+      this.isSaving = false;
     }
   }
 
@@ -280,6 +346,7 @@ export class MeetingsPage {
   }
 
   async saveRoom() {
+    if (this.isRoomSaving) return;
     if (!this.roomForm.room_name.trim()) {
       return this.ui.toast('Nama ruangan wajib diisi', 'warning');
     }
@@ -287,17 +354,26 @@ export class MeetingsPage {
       return this.ui.toast('Lokasi ruangan wajib diisi', 'warning');
     }
 
+    this.isRoomSaving = true;
     try {
       const id = this.editingRoomId();
+      const payload = {
+        ...this.roomForm,
+        room_name: this.roomForm.room_name.trim(),
+        location: this.roomForm.location.trim(),
+        facilities: this.roomForm.facilities.trim(),
+      };
       const res = id
-        ? await this.api.put<Room>(`/rooms/${id}`, this.roomForm)
-        : await this.api.post<Room>('/rooms', this.roomForm);
+        ? await this.api.put<Room>(`/rooms/${id}`, payload)
+        : await this.api.post<Room>('/rooms', payload);
 
       this.ui.toast(res.message || 'Ruangan berhasil disimpan', 'success');
       this.roomModalOpen.set(false);
       await this.loadRooms();
     } catch (err) {
       this.ui.error(err);
+    } finally {
+      this.isRoomSaving = false;
     }
   }
 

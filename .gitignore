@@ -1,0 +1,40 @@
+# Environment and sensitive configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+
+# Executables, mobile builds, script runners
+*.bat
+*.cmd
+*.apk
+*.aab
+*.exe
+
+# Logs, databases, and dumps
+*.log
+*.sqlite
+*.sqlite3
+*.sql
+*.sql.gz
+
+# Operating System files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE and editor settings
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Build artifacts & dependencies
+node_modules/
+vendor/
+dist/
+www/
+.tmp/
+.angular/

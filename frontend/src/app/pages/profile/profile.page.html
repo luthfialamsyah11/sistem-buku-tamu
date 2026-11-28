@@ -64,18 +64,38 @@
             label="Password Lama"
             labelPlacement="stacked"
             fill="outline"
-            type="password"
+            [type]="showCurrentPwd() ? 'text' : 'password'"
             [(ngModel)]="pwd.current_password"
-          ></ion-input>
+          >
+            <button
+              type="button"
+              slot="end"
+              class="pwd-eye-btn"
+              (click)="showCurrentPwd.set(!showCurrentPwd())"
+              tabindex="-1"
+            >
+              <ion-icon [name]="showCurrentPwd() ? 'eye-outline' : 'eye-off-outline'"></ion-icon>
+            </button>
+          </ion-input>
 
           <ion-input
             class="field"
             label="Password Baru (Min. 6 karakter)"
             labelPlacement="stacked"
             fill="outline"
-            type="password"
+            [type]="showNewPwd() ? 'text' : 'password'"
             [(ngModel)]="pwd.new_password"
-          ></ion-input>
+          >
+            <button
+              type="button"
+              slot="end"
+              class="pwd-eye-btn"
+              (click)="showNewPwd.set(!showNewPwd())"
+              tabindex="-1"
+            >
+              <ion-icon [name]="showNewPwd() ? 'eye-outline' : 'eye-off-outline'"></ion-icon>
+            </button>
+          </ion-input>
 
           <ion-button expand="block" fill="outline" (click)="changePassword()">Perbarui Password</ion-button>
         </div>

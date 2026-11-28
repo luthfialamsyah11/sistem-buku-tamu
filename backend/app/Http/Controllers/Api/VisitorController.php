@@ -14,10 +14,11 @@ class VisitorController extends Controller
         $visitors = Visitor::with('host:id,name,department')
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->search, function ($q, $s) {
-                $q->where(fn ($w) => $w->where('visitor_name', 'like', "%{$s}%")
-                    ->orWhere('company', 'like', "%{$s}%")
-                    ->orWhere('host_name', 'like', "%{$s}%")
-                    ->orWhere('purpose', 'like', "%{$s}%"));
+                $escaped = addcslashes(trim((string) $s), '%_\\');
+                $q->where(fn ($w) => $w->where('visitor_name', 'like', "%{$escaped}%")
+                    ->orWhere('company', 'like', "%{$escaped}%")
+                    ->orWhere('host_name', 'like', "%{$escaped}%")
+                    ->orWhere('purpose', 'like', "%{$escaped}%"));
             })
             ->orderByDesc('visit_date')
             ->orderByDesc('id')
@@ -47,6 +48,13 @@ class VisitorController extends Controller
 
     public function update(Request $request, Visitor $visitor)
     {
+        if ($visitor->status === 'checked_out') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data tamu yang sudah selesai tidak dapat diedit',
+            ], 422);
+        }
+
         $data = $this->validated($request);
         $data['host_user_id'] = $this->resolveHostUserId($request, $data['host_name']);
 
@@ -61,6 +69,13 @@ class VisitorController extends Controller
 
     public function updateStatus(Request $request, Visitor $visitor)
     {
+        if ($visitor->status === 'checked_out') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Status tamu yang sudah selesai tidak dapat diubah',
+            ], 422);
+        }
+
         $request->validate([
             'status' => 'required|in:pending,checked_in,checked_out,rejected',
         ]);
@@ -111,14 +126,21 @@ class VisitorController extends Controller
             'host_name' => 'required|string|max:150',
             'purpose' => 'required|string|max:255',
             'visit_date' => 'required|date',
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|string|max:2000',
         ]);
     }
 
     private function resolveHostUserId(Request $request, string $hostName): int
     {
-        $matched = User::where('name', 'like', '%' . trim($hostName) . '%')->first();
+        $cleaned = trim($hostName);
+        if (mb_strlen($cleaned) >= 3) {
+            $escaped = addcslashes($cleaned, '%_\\');
+            $matched = User::where('name', 'like', "%{$escaped}%")->first();
+            if ($matched) {
+                return $matched->id;
+            }
+        }
 
-        return $matched?->id ?? $request->user()->id;
+        return $request->user()->id;
     }
 }

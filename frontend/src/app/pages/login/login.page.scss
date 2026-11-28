@@ -48,6 +48,7 @@
   margin-bottom: 22px;
   width: 100%;
   max-width: 410px;
+  animation: appHeroEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @media (min-width: 768px) {
     margin-bottom: 26px;
@@ -120,6 +121,7 @@
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-top: 4px solid #facc15;
   box-sizing: border-box;
+  animation: appCardEnter 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 
   @media (min-width: 400px) {
     padding: 26px 22px;
@@ -194,6 +196,13 @@
     font-size: 14px;
     font-weight: 400;
   }
+
+  &::-ms-reveal,
+  &::-ms-clear {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
 }
 
 .native-input.password-native.is-masked {
@@ -261,6 +270,7 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  animation: appCardEnter 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
 
   .footer-badge {
     display: inline-flex;

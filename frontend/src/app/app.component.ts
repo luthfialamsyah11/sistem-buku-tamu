@@ -467,6 +467,8 @@ import { SHARED_PIPES } from './shared/pipes';
       span {
         flex: 1;
         min-width: 0;
+        line-height: 1.45;
+        padding-bottom: 1px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -531,6 +533,8 @@ import { SHARED_PIPES } from './shared/pipes';
       margin: 0;
       font-size: 13px;
       font-weight: 700;
+      line-height: 1.4;
+      padding-bottom: 1px;
       color: #14231a;
       white-space: nowrap;
       overflow: hidden;

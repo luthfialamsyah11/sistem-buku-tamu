@@ -14,6 +14,7 @@ class ItSupport extends Model
         'report_date',
         'category',
         'damage_type',
+        'handled_by',
         'photo_before',
         'photo_after',
         'status',

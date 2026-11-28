@@ -22,15 +22,20 @@ export class RoomsPage implements OnInit, OnDestroy, ViewWillEnter {
 
   form = this.emptyForm();
   private syncInterval: any = null;
+  private isSaving = false;
 
   ngOnInit() {
+    const cached = this.api.peek<Room[]>('/rooms');
+    if (cached) {
+      this.rooms.set(cached);
+    }
     this.load();
     if (typeof window !== 'undefined') {
       this.syncInterval = setInterval(() => {
         if (!document.hidden && this.auth.isLoggedIn && !this.modalOpen()) {
           this.load(true);
         }
-      }, 4000);
+      }, 15000);
     }
   }
 
@@ -78,16 +83,33 @@ export class RoomsPage implements OnInit, OnDestroy, ViewWillEnter {
   }
 
   async save() {
+    if (this.isSaving) return;
+    if (!this.form.room_name.trim()) {
+      return this.ui.toast('Nama ruangan wajib diisi', 'warning');
+    }
+    if (!this.form.location.trim()) {
+      return this.ui.toast('Lokasi ruangan wajib diisi', 'warning');
+    }
+
+    this.isSaving = true;
     try {
       const id = this.editingId();
+      const payload = {
+        ...this.form,
+        room_name: this.form.room_name.trim(),
+        location: this.form.location.trim(),
+        facilities: this.form.facilities.trim(),
+      };
       const res = id
-        ? await this.api.put<Room>(`/rooms/${id}`, this.form)
-        : await this.api.post<Room>('/rooms', this.form);
+        ? await this.api.put<Room>(`/rooms/${id}`, payload)
+        : await this.api.post<Room>('/rooms', payload);
       this.ui.toast(res.message || 'Tersimpan', 'success');
       this.modalOpen.set(false);
       this.load();
     } catch (err) {
       this.ui.error(err);
+    } finally {
+      this.isSaving = false;
     }
   }
 

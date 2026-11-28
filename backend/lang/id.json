@@ -1,0 +1,9 @@
+{
+    "(and :count more error)": "(dan :count kesalahan lainnya)",
+    "(and :count more errors)": "(dan :count kesalahan lainnya)",
+    "Unauthenticated.": "Sesi Anda telah berakhir. Silakan login kembali.",
+    "This action is unauthorized.": "Anda tidak memiliki akses untuk tindakan ini.",
+    "Too Many Attempts.": "Terlalu banyak percobaan. Coba lagi nanti.",
+    "Not Found": "Data tidak ditemukan",
+    "Server Error": "Terjadi kesalahan pada server"
+}

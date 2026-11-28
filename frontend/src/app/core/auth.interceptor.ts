@@ -2,9 +2,11 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { AuthService } from './auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
+  const auth = inject(AuthService);
   const token = localStorage.getItem('token');
 
   const request = req.clone({
@@ -17,8 +19,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(request).pipe(
     catchError((err: HttpErrorResponse) => {
       if (err.status === 401 && !req.url.endsWith('/login')) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        auth.clearSession();
         router.navigateByUrl('/login', { replaceUrl: true });
       }
       return throwError(() => err);

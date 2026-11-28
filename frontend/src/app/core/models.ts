@@ -95,6 +95,7 @@ export interface ItSupport {
   report_date: string;
   category: ItSupportCategory;
   damage_type: string;
+  handled_by?: string | null;
   photo_before?: string | null;
   photo_after?: string | null;
   status: ItSupportStatus;

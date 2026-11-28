@@ -1,13 +1,5 @@
 <div class="wa-shell">
-  <div
-    class="wa-viewport"
-    #viewport
-    (scroll)="onScroll()"
-    (pointerdown)="onPointerDown($event)"
-    (pointermove)="onPointerMove($event)"
-    (pointerup)="onPointerUp()"
-    (pointercancel)="onPointerUp()"
-  >
+  <div class="wa-viewport" #viewport>
     <div class="wa-slide" [class.active-slide]="activeTab() === 0">
       <app-dashboard #dashboardPage></app-dashboard>
     </div>
@@ -76,4 +68,3 @@
     </button>
   </nav>
 </div>
-

@@ -1,6 +1,7 @@
 export const environment = {
   production: false,
   get apiUrl() {
-    return `http://${window.location.hostname}:8000/api`;
+    const host = window.location.hostname === 'localhost' ? '127.0.0.1' : window.location.hostname;
+    return `http://${host}:8000/api`;
   },
 };

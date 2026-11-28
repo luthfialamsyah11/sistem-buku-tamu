@@ -35,42 +35,8 @@
       </div>
     </div>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-icon blue"><ion-icon name="people-outline"></ion-icon></div>
-        <div>
-          <p class="stat-num">{{ data()?.visitors_today ?? 0 }}</p>
-          <p class="stat-lbl">Tamu Hari Ini</p>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon green"><ion-icon name="checkmark-done-outline"></ion-icon></div>
-        <div>
-          <p class="stat-num">{{ data()?.visitors_active ?? 0 }}</p>
-          <p class="stat-lbl">Di Lokasi</p>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon amber"><ion-icon name="time-outline"></ion-icon></div>
-        <div>
-          <p class="stat-num">{{ data()?.meetings_pending ?? 0 }}</p>
-          <p class="stat-lbl">Rapat Menunggu</p>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon purple"><ion-icon name="business-outline"></ion-icon></div>
-        <div>
-          <p class="stat-num">{{ data()?.rooms_available ?? 0 }}</p>
-          <p class="stat-lbl">Ruang Tersedia</p>
-        </div>
-      </div>
-    </div>
-
     @if (auth.canManageRooms() || auth.canManageUsers()) {
-      <div class="section-title">
+      <div class="section-title quick-access-title">
         <span>Akses Cepat</span>
       </div>
       <div class="admin-links">
@@ -89,61 +55,167 @@
       </div>
     }
 
-    <div class="dashboard-split">
-      <div class="dashboard-col">
-        <div class="section-title">
-          <span>Jadwal Rapat Hari Ini</span>
-          <a routerLink="/tabs/rapat">Lihat semua</a>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue"><ion-icon name="people-outline"></ion-icon></div>
+        <div>
+          <p class="stat-num">{{ animStats().visitors_today }}</p>
+          <p class="stat-lbl">Tamu Hari Ini</p>
         </div>
-
-        @for (m of data()?.today_meetings ?? []; track m.id) {
-          <div class="card">
-            <div class="card-row">
-              <div class="avatar">
-                <ion-icon name="calendar-outline"></ion-icon>
-              </div>
-              <div class="flex-1 min-w-0">
-                <h4 class="card-title">{{ m.title }}</h4>
-                <p class="card-subtitle">{{ m.room?.room_name }} &bull; {{ m.start_time | jam }} - {{ m.end_time | jam }}</p>
-              </div>
-              <span class="chip" [class]="meetingStatus[m.status].color">
-                {{ meetingStatus[m.status].label }}
-              </span>
-            </div>
-          </div>
-        } @empty {
-          <div class="card" style="text-align: center; color: var(--app-muted); font-size: 13px;">
-            Belum ada agenda rapat untuk hari ini.
-          </div>
-        }
       </div>
 
-      <div class="dashboard-col">
-        <div class="section-title">
-          <span>Tamu Terbaru</span>
-          <a routerLink="/tabs/tamu">Lihat semua</a>
+      <div class="stat-card">
+        <div class="stat-icon green"><ion-icon name="checkmark-done-outline"></ion-icon></div>
+        <div>
+          <p class="stat-num">{{ animStats().visitors_active }}</p>
+          <p class="stat-lbl">Di Lokasi</p>
         </div>
+      </div>
 
-        @for (v of data()?.recent_visitors ?? []; track v.id) {
-          <div class="card">
-            <div class="card-row">
-              <div class="avatar">{{ v.visitor_name | initials }}</div>
-              <div class="flex-1 min-w-0">
-                <h4 class="card-title">{{ v.visitor_name }}</h4>
-                <p class="card-subtitle">{{ v.company || 'Pribadi' }} &bull; Menemui {{ v.host_name || v.host?.name }}</p>
-              </div>
-              <span class="chip" [class]="visitorStatus[v.status].color">
-                {{ visitorStatus[v.status].label }}
-              </span>
-            </div>
-          </div>
-        } @empty {
-          <div class="card" style="text-align: center; color: var(--app-muted); font-size: 13px;">
-            Belum ada data kunjungan tamu.
-          </div>
-        }
+      <div class="stat-card">
+        <div class="stat-icon amber"><ion-icon name="time-outline"></ion-icon></div>
+        <div>
+          <p class="stat-num">{{ animStats().meetings_pending }}</p>
+          <p class="stat-lbl">Rapat Menunggu</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple"><ion-icon name="business-outline"></ion-icon></div>
+        <div>
+          <p class="stat-num">{{ animStats().rooms_available }}</p>
+          <p class="stat-lbl">Ruang Tersedia</p>
+        </div>
       </div>
     </div>
+
+    @if (auth.isAdmin()) {
+      <div class="section-title">
+        <span>Komplain IT Support</span>
+        <a routerLink="/it-support">Lihat semua</a>
+      </div>
+
+      <div class="it-summary">
+        <div class="it-summary-item">
+          <div class="stat-icon amber"><ion-icon name="time-outline"></ion-icon></div>
+          <div>
+            <p class="stat-num">{{ animStats().it_supports_pending }}</p>
+            <p class="stat-lbl">Menunggu</p>
+          </div>
+        </div>
+        <div class="it-summary-item">
+          <div class="stat-icon blue"><ion-icon name="sync-outline"></ion-icon></div>
+          <div>
+            <p class="stat-num">{{ animStats().it_supports_in_progress }}</p>
+            <p class="stat-lbl">Sedang Diproses</p>
+          </div>
+        </div>
+        <div class="it-summary-item">
+          <div class="stat-icon green"><ion-icon name="checkmark-done-circle-outline"></ion-icon></div>
+          <div>
+            <p class="stat-num">{{ animStats().it_supports_resolved }}</p>
+            <p class="stat-lbl">Selesai</p>
+          </div>
+        </div>
+      </div>
+
+      @if ((data()?.recent_it_supports ?? []).length > 0) {
+        <div class="card-grid it-dash-grid">
+          @for (t of data()?.recent_it_supports ?? []; track t.id) {
+            <div
+              class="card it-dash-card clickable"
+              routerLink="/it-support"
+            >
+              <div class="it-dash-top">
+                <span class="it-cat" [class.software]="t.category === 'software'">
+                  {{ t.category === 'software' ? 'SOFTWARE' : 'HARDWARE' }}
+                </span>
+                <span class="chip" [class]="itStatus[t.status]?.color">
+                  {{ itStatus[t.status]?.label }}
+                </span>
+              </div>
+
+              <h4 class="it-dash-title">{{ t.damage_type }}</h4>
+              <p class="it-dash-reporter"><b>{{ t.reporter_name }}</b> &bull; {{ t.department }}</p>
+
+              <div class="it-dash-meta">
+                <div class="meta">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <span>Tgl. Komplain: <b>{{ t.report_date | tanggal }}</b></span>
+                </div>
+                <div class="meta">
+                  <ion-icon name="person-outline"></ion-icon>
+                  <span>Dikerjakan Oleh: <b>{{ t.handled_by || 'Belum ditentukan' }}</b></span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="card it-dash-empty">
+          <ion-icon name="construct-outline"></ion-icon>
+          <span>Belum ada data komplain IT Support.</span>
+        </div>
+      }
+    } @else {
+      <div class="dashboard-split">
+        <div class="dashboard-col">
+          <div class="section-title">
+            <span>Jadwal Rapat Hari Ini</span>
+            <a routerLink="/tabs/rapat">Lihat semua</a>
+          </div>
+
+          @for (m of data()?.today_meetings ?? []; track m.id) {
+            <div class="card">
+              <div class="card-row">
+                <div class="avatar">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h4 class="card-title">{{ m.title }}</h4>
+                  <p class="card-subtitle">{{ m.room?.room_name }} &bull; {{ m.start_time | jam }} - {{ m.end_time | jam }}</p>
+                </div>
+                <span class="chip" [class]="meetingStatus[m.status].color">
+                  {{ meetingStatus[m.status].label }}
+                </span>
+              </div>
+            </div>
+          } @empty {
+            <div class="card it-dash-empty">
+              <ion-icon name="calendar-clear-outline"></ion-icon>
+              <span>Belum ada agenda rapat untuk hari ini.</span>
+            </div>
+          }
+        </div>
+
+        <div class="dashboard-col">
+          <div class="section-title">
+            <span>Tamu Terbaru</span>
+            <a routerLink="/tabs/tamu">Lihat semua</a>
+          </div>
+
+          @for (v of data()?.recent_visitors ?? []; track v.id) {
+            <div class="card">
+              <div class="card-row">
+                <div class="avatar">{{ v.visitor_name | initials }}</div>
+                <div class="flex-1 min-w-0">
+                  <h4 class="card-title">{{ v.visitor_name }}</h4>
+                  <p class="card-subtitle">{{ v.company || 'Pribadi' }} &bull; Menemui {{ v.host_name || v.host?.name }}</p>
+                </div>
+                <span class="chip" [class]="visitorStatus[v.status].color">
+                  {{ visitorStatus[v.status].label }}
+                </span>
+              </div>
+            </div>
+          } @empty {
+            <div class="card it-dash-empty">
+              <ion-icon name="people-outline"></ion-icon>
+              <span>Belum ada data kunjungan tamu.</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
   </div>
 </ion-content>
 

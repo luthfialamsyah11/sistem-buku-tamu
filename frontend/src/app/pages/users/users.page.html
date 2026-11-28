@@ -13,52 +13,56 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  <div class="scroll-filter-section">
-    <ion-searchbar
-      class="app-search"
-      placeholder="Cari nama, NIP, atau departemen..."
-      [debounce]="250"
-      [(ngModel)]="search"
-      (ionInput)="load()"
-    ></ion-searchbar>
-  </div>
+<ion-content [scrollY]="false">
+  <div class="pinned-page-shell">
+    <div class="scroll-filter-section">
+      <ion-searchbar
+        class="app-search"
+        placeholder="Cari nama, NIP, atau departemen..."
+        [debounce]="250"
+        [(ngModel)]="search"
+        (ionInput)="load()"
+      ></ion-searchbar>
+    </div>
 
-  <div class="page-body">
-    <div class="card-grid">
-      @for (u of users(); track u.id) {
-        <div class="card">
-          <div class="card-row">
-            <div class="avatar">{{ u.name | initials }}</div>
-            <div class="flex-1 min-w-0">
-              <h3 class="card-title">{{ u.name }}</h3>
-              <p class="card-subtitle">NIP: <b>{{ u.nip }}</b> &bull; {{ u.department || 'Staf' }}{{ u.phone ? ' &bull; ' + u.phone : '' }}</p>
+    <div class="pinned-scroll-content">
+      <div class="page-body">
+        <div class="card-grid">
+          @for (u of users(); track u.id) {
+            <div class="card">
+              <div class="card-row">
+                <div class="avatar">{{ u.name | initials }}</div>
+                <div class="flex-1 min-w-0">
+                  <h3 class="card-title">{{ u.name }}</h3>
+                  <p class="card-subtitle">NIP: <b>{{ u.nip }}</b> &bull; {{ u.department || 'Staf' }}{{ u.phone ? ' &bull; ' + u.phone : '' }}</p>
+                </div>
+                <span class="chip" [class]="u.role === 'admin' ? 'primary' : (u.role === 'sekretaris' ? 'warning' : 'success')">
+                  {{ u.role }}
+                </span>
+              </div>
+
+              <div class="card-actions">
+                <ion-button fill="outline" color="primary" size="small" (click)="openForm(u)">
+                  <ion-icon name="create-outline" slot="start"></ion-icon>
+                  Edit
+                </ion-button>
+                <ion-button fill="outline" color="danger" size="small" (click)="remove(u)">
+                  <ion-icon name="trash-outline" slot="start"></ion-icon>
+                  Hapus
+                </ion-button>
+              </div>
             </div>
-            <span class="chip" [class]="u.role === 'admin' ? 'primary' : (u.role === 'sekretaris' ? 'warning' : 'success')">
-              {{ u.role }}
-            </span>
-          </div>
-
-          <div class="card-actions">
-            <ion-button fill="outline" color="primary" size="small" (click)="openForm(u)">
-              <ion-icon name="create-outline" slot="start"></ion-icon>
-              Edit
-            </ion-button>
-            <ion-button fill="outline" color="danger" size="small" (click)="remove(u)">
-              <ion-icon name="trash-outline" slot="start"></ion-icon>
-              Hapus
-            </ion-button>
-          </div>
+          } @empty {
+            <div class="empty-state">
+              <div class="empty-icon">
+                <ion-icon name="people-outline"></ion-icon>
+              </div>
+              <h3>Belum Ada Pengguna</h3>
+              <p>Klik tombol Tambah di kanan atas untuk membuat akun user baru.</p>
+            </div>
+          }
         </div>
-      } @empty {
-        <div class="empty-state">
-          <div class="empty-icon">
-            <ion-icon name="people-outline"></ion-icon>
-          </div>
-          <h3>Belum Ada Pengguna</h3>
-          <p>Klik tombol Tambah di kanan atas untuk membuat akun user baru.</p>
-        </div>
-      }
+      </div>
     </div>
   </div>
 
@@ -82,7 +86,6 @@
           type="text"
           inputmode="numeric"
           maxlength="6"
-          placeholder="Contoh: 100003"
           [(ngModel)]="form.nip"
           (keydown)="onlyNumbers($event)"
           (ionInput)="sanitizeFormNip($event)"
@@ -101,25 +104,46 @@
           [label]="editingId() ? 'Password Baru (Kosongkan bila tidak diganti)' : 'Password *'"
           labelPlacement="stacked"
           fill="outline"
-          type="password"
+          [type]="showPwd() ? 'text' : 'password'"
           [(ngModel)]="form.password"
-        ></ion-input>
+        >
+          <button
+            type="button"
+            slot="end"
+            class="pwd-eye-btn"
+            (click)="showPwd.set(!showPwd())"
+            tabindex="-1"
+          >
+            <ion-icon [name]="showPwd() ? 'eye-outline' : 'eye-off-outline'"></ion-icon>
+          </button>
+        </ion-input>
 
-        <ion-input
-          class="field"
-          label="No. Telepon"
-          labelPlacement="stacked"
-          fill="outline"
-          type="tel"
-          placeholder="08xxxxxxxxxx"
-          [(ngModel)]="form.phone"
-        ></ion-input>
+        <div class="field-row">
+          <ion-input
+            class="field"
+            label="No. Telepon"
+            labelPlacement="stacked"
+            fill="outline"
+            type="tel"
+            [(ngModel)]="form.phone"
+          ></ion-input>
+
+          <ion-input
+            class="field"
+            label="Departemen"
+            labelPlacement="stacked"
+            fill="outline"
+            [(ngModel)]="form.department"
+          ></ion-input>
+        </div>
 
         <ion-select
           class="field"
           label="Role Akses"
           labelPlacement="stacked"
           fill="outline"
+          cancelText="Batal"
+          okText="Pilih"
           [(ngModel)]="form.role"
         >
           <ion-select-option value="admin">Admin</ion-select-option>

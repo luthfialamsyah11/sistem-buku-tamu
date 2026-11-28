@@ -20,19 +20,25 @@ export class UsersPage implements OnInit, OnDestroy, ViewWillEnter {
   readonly users = signal<User[]>([]);
   readonly modalOpen = signal(false);
   readonly editingId = signal<number | null>(null);
+  readonly showPwd = signal(false);
 
   search = '';
   form = this.emptyForm();
   private syncInterval: any = null;
+  private isSaving = false;
 
   ngOnInit() {
+    const cached = this.api.peek<User[]>('/users');
+    if (cached) {
+      this.users.set(cached);
+    }
     this.load();
     if (typeof window !== 'undefined') {
       this.syncInterval = setInterval(() => {
         if (!document.hidden && this.auth.isLoggedIn && !this.modalOpen()) {
           this.load(true);
         }
-      }, 4000);
+      }, 15000);
     }
   }
 
@@ -85,6 +91,7 @@ export class UsersPage implements OnInit, OnDestroy, ViewWillEnter {
   }
 
   openForm(item?: User) {
+    this.showPwd.set(false);
     if (item) {
       this.editingId.set(item.id);
       this.form = {
@@ -103,6 +110,7 @@ export class UsersPage implements OnInit, OnDestroy, ViewWillEnter {
   }
 
   async save() {
+    if (this.isSaving) return;
     this.sanitizeFormNip();
     if (!this.form.nip.trim() || this.form.nip.length > 6) {
       this.ui.toast('NIP wajib diisi (maks. 6 angka)', 'warning');
@@ -116,12 +124,23 @@ export class UsersPage implements OnInit, OnDestroy, ViewWillEnter {
       this.ui.toast('Password wajib diisi', 'warning');
       return;
     }
+    if (this.form.password && this.form.password.length < 6) {
+      this.ui.toast('Password minimal 6 karakter', 'warning');
+      return;
+    }
 
+    this.isSaving = true;
     try {
       const id = this.editingId();
+      const payload = {
+        ...this.form,
+        name: this.form.name.trim(),
+        phone: this.form.phone.trim(),
+        department: this.form.department.trim(),
+      };
       const res = id
-        ? await this.api.put<User>(`/users/${id}`, this.form)
-        : await this.api.post<User>('/users', this.form);
+        ? await this.api.put<User>(`/users/${id}`, payload)
+        : await this.api.post<User>('/users', payload);
       if (id && id === this.auth.user()?.id && res.data) {
         this.auth.setUser(res.data);
       }
@@ -130,6 +149,8 @@ export class UsersPage implements OnInit, OnDestroy, ViewWillEnter {
       this.load();
     } catch (err) {
       this.ui.error(err);
+    } finally {
+      this.isSaving = false;
     }
   }
 

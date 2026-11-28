@@ -36,6 +36,7 @@ export class AuthService {
   constructor() {
     if (this.isLoggedIn) {
       this.refreshUser();
+      this.prefetchAll();
     }
 
     if (typeof window !== 'undefined') {
@@ -74,10 +75,24 @@ export class AuthService {
   }
 
   async login(nip: string, password: string) {
+    this.api.invalidateCache();
     const res = await this.api.post<{ token: string; user: User }>('/login', { nip, password });
     localStorage.setItem(TOKEN_KEY, res.data.token);
     this.setUser(res.data.user);
+    this.prefetchAll();
     return res.data.user;
+  }
+
+  prefetchAll() {
+    if (!this.isLoggedIn) return;
+    this.api.get('/dashboard').catch(() => {});
+    this.api.get('/visitors').catch(() => {});
+    this.api.get('/meetings').catch(() => {});
+    this.api.get('/rooms').catch(() => {});
+    if (this.isAdmin()) {
+      this.api.get('/it-supports').catch(() => {});
+      this.api.get('/users').catch(() => {});
+    }
   }
 
   async logout() {
@@ -96,6 +111,7 @@ export class AuthService {
   clearSession() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    this.api.invalidateCache();
     this.user.set(null);
   }
 
