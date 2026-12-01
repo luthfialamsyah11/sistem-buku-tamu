@@ -59,16 +59,6 @@ input::-ms-clear {
   }
 }
 
-@keyframes appGlowFloat {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(-14px, 10px) scale(1.12);
-  }
-}
-
 html,
 body,
 ion-app,
@@ -163,7 +153,7 @@ ion-modal ion-header > ion-toolbar:first-of-type {
 
 ion-header.header-md {
   box-shadow: none;
-  border-bottom: 2px solid var(--app-yellow-400);
+  border-bottom: 2px solid var(--app-yellow-500);
 }
 
 ion-header.has-scroll-filter {
@@ -189,16 +179,26 @@ ion-toolbar ion-buttons[slot="end"] {
   margin-inline-end: 4px;
 
   ion-button {
-    font-size: 12.5px;
-    --padding-start: 8px;
-    --padding-end: 8px;
-    height: 34px;
+    font-size: 12px;
+    --padding-start: 6px;
+    --padding-end: 6px;
+    height: 32px;
+
+    ion-icon {
+      font-size: 16px;
+      margin-inline-end: 3px;
+    }
 
     @media (min-width: 768px) {
-      font-size: 14px;
-      --padding-start: 12px;
-      --padding-end: 12px;
-      height: 38px;
+      font-size: 13.5px;
+      --padding-start: 11px;
+      --padding-end: 11px;
+      height: 36px;
+
+      ion-icon {
+        font-size: 18px;
+        margin-inline-end: 5px;
+      }
     }
   }
 }
@@ -221,19 +221,23 @@ ion-toolbar ion-buttons[slot="start"] {
   align-items: center;
   justify-content: center;
 
+  ion-icon {
+    font-size: 26px;
+  }
+
   @media (min-width: 768px) {
-    --border-radius: 11px;
+    --border-radius: 10px;
     --background: var(--app-green-50);
-    --background-hover: var(--app-green-100);
-    --color: var(--app-green-800);
-    width: 40px;
-    height: 40px;
+    --background-hover: var(--app-yellow-100);
+    --color: var(--app-green-900);
+    width: 38px;
+    height: 38px;
     margin: 0 0 0 4px;
   }
 }
 
 ion-button {
-  --border-radius: 12px;
+  --border-radius: 10px;
   --box-shadow: none;
   text-transform: none;
   font-weight: 600;
@@ -348,9 +352,9 @@ ion-segment.app-segment {
   margin: 0 auto 8px;
   width: calc(100% - 32px);
   max-width: calc(1200px - 32px);
-  background: var(--app-bg);
-  border: 1px solid rgba(223, 234, 211, 0.9);
-  border-radius: 12px;
+  background: #edf3e8;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
   padding: 3px;
   display: flex;
   gap: 3px;
@@ -384,11 +388,11 @@ ion-segment.app-segment {
     --border-radius: 9px;
     --color: var(--app-muted);
     --color-checked: var(--ion-color-primary);
-    --padding-start: 6px;
-    --padding-end: 6px;
+    --padding-start: 10px;
+    --padding-end: 10px;
     min-height: 34px;
-    min-width: 0;
-    flex: 1 1 0;
+    min-width: max-content;
+    flex: 1 0 auto;
     margin: 0;
     border-radius: 9px;
     text-transform: none;
@@ -396,6 +400,13 @@ ion-segment.app-segment {
     font-weight: 600;
     letter-spacing: 0;
     transition: background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+
+    @media (min-width: 520px) {
+      flex: 1 1 0;
+      min-width: 0;
+      --padding-start: 6px;
+      --padding-end: 6px;
+    }
 
     &::part(native) {
       display: inline-flex;
@@ -416,9 +427,9 @@ ion-segment.app-segment {
 
     &.segment-button-checked {
       background: #ffffff;
-      color: var(--ion-color-primary);
+      color: var(--app-green-900);
       font-weight: 700;
-      box-shadow: 0 2px 6px rgba(20, 83, 45, 0.12);
+      box-shadow: 0 1px 4px rgba(20, 83, 45, 0.12);
     }
 
     ion-icon {
@@ -475,7 +486,7 @@ ion-segment.app-segment {
 
 .scroll-filter-section {
   background: #ffffff;
-  border-bottom: 2px solid var(--app-yellow-400);
+  border-bottom: 2px solid var(--app-yellow-500);
   width: 100%;
   box-sizing: border-box;
   padding: 8px 0 10px;
@@ -550,35 +561,32 @@ ion-segment.app-segment {
   }
 }
 
-.profile-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  width: 100%;
-  box-sizing: border-box;
-
-  @media (min-width: 768px) {
-    grid-template-columns: 1.1fr 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-}
-
-.profile-col {
-  min-width: 0;
-  width: 100%;
-  box-sizing: border-box;
-}
-
 @media (min-width: 768px) {
   ion-modal {
-    --border-radius: 20px;
+    --border-radius: 16px;
     --width: min(560px, calc(100vw - 48px));
     --max-width: 560px;
     --height: min(680px, calc(100vh - 48px));
     --max-height: 88%;
     --box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
   }
+}
+
+ion-modal.export-modal {
+  --width: min(460px, calc(100vw - 32px));
+  --max-width: 460px;
+  --height: auto;
+  --max-height: calc(100vh - 32px);
+  --border-radius: 14px;
+  --box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.28);
+  --backdrop-opacity: 0.45;
+  align-items: center;
+  justify-content: center;
+}
+
+ion-modal.export-modal::part(content) {
+  height: auto;
+  overflow: visible;
 }
 
 .flex-1 {
@@ -626,29 +634,36 @@ ion-segment.app-segment {
   background: #ffffff;
   border-radius: var(--app-radius);
   box-shadow: var(--app-shadow);
-  border: 1px solid rgba(223, 234, 211, 0.85);
+  border: 1px solid var(--app-border);
   padding: 14px 16px;
   margin-bottom: 12px;
   width: 100%;
   max-width: 100%;
   overflow: hidden;
+  animation: appCardEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @media (min-width: 768px) {
     padding: 16px 18px;
   }
 }
 
+.card-grid .card:nth-child(2) { animation-delay: 0.03s; }
+.card-grid .card:nth-child(3) { animation-delay: 0.06s; }
+.card-grid .card:nth-child(4) { animation-delay: 0.09s; }
+.card-grid .card:nth-child(5) { animation-delay: 0.12s; }
+.card-grid .card:nth-child(6) { animation-delay: 0.15s; }
+
 @media (hover: hover) {
   .card-grid .card,
   .card.clickable {
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
   }
 
   .card-grid .card:hover,
   .card.clickable:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 26px -6px rgba(20, 83, 45, 0.14), 0 3px 8px rgba(20, 83, 45, 0.06);
-    border-color: #facc15;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -6px rgba(20, 83, 45, 0.12), 0 2px 6px rgba(20, 83, 45, 0.05);
+    border-color: #eab308;
   }
 }
 
@@ -694,7 +709,7 @@ ion-segment.app-segment {
 .card-info {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px dashed var(--app-border);
+  border-top: 1px solid var(--app-border-soft);
   display: grid;
   gap: 6px;
   width: 100%;
@@ -705,38 +720,70 @@ ion-segment.app-segment {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-top: 12px;
   width: 100%;
 
+  @media (min-width: 768px) {
+    gap: 8px;
+  }
+
   ion-button {
     margin: 0;
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 36px;
-    font-size: 12.5px;
+    flex: 1 1 0;
+    min-width: max-content;
+    height: 34px;
+    font-size: 12px;
     font-weight: 600;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    white-space: nowrap;
+
+    ion-icon[slot="start"] {
+      font-size: 15px;
+      margin-inline-end: 4px;
+    }
+
+    &[color="warning"][fill="outline"] {
+      --color: #92400e;
+      --border-color: #eab308;
+      --background-hover: #fef9c3;
+    }
+
+    @media (min-width: 768px) {
+      height: 36px;
+      font-size: 12.5px;
+      --padding-start: 10px;
+      --padding-end: 10px;
+    }
   }
 
   ion-button:has(ion-icon[slot="icon-only"]) {
-    flex: 0 0 38px;
-    width: 38px;
+    flex: 0 0 34px;
+    width: 34px;
+    min-width: 34px;
     --padding-start: 0;
     --padding-end: 0;
+
+    @media (min-width: 768px) {
+      flex: 0 0 36px;
+      width: 36px;
+      min-width: 36px;
+    }
   }
 
   ion-button.btn-delete-compact {
     flex: 0 0 auto;
-    min-width: 96px;
+    min-width: 88px;
   }
 }
 
 .completed-lock-info {
   flex: 1;
   min-width: 0;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 11px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
   background: #f0fdf4;
   border: 1px solid #bbf7d0;
   color: #15803d;
@@ -744,10 +791,15 @@ ion-segment.app-segment {
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.1px;
   animation: appPopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @media (min-width: 768px) {
+    height: 36px;
+    font-size: 13px;
+  }
 
   span {
     white-space: nowrap;
@@ -787,16 +839,17 @@ ion-segment.app-segment {
 }
 
 .avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--ion-color-primary);
-  background: var(--app-green-100);
+  color: #14532d;
+  background: #e9f6ec;
+  border: 1px solid #cde8d5;
 }
 
 .chip {
@@ -804,19 +857,19 @@ ion-segment.app-segment {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.1px;
   text-transform: capitalize;
   white-space: nowrap;
 
-  &.warning { background: var(--app-yellow-100); color: #a16207; }
-  &.success { background: var(--app-green-100); color: #15803d; }
-  &.danger  { background: #fdeaea; color: #b91c1c; }
-  &.medium  { background: #eef1f5; color: #475569; }
-  &.primary { background: var(--app-lime-100); color: var(--app-lime-700); }
+  &.warning { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+  &.success { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+  &.danger  { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  &.medium  { background: #f1f5f0; color: #475569; border: 1px solid #dce6d6; }
+  &.primary { background: #ecfccb; color: #3f6212; border: 1px solid #bef264; }
 }
 
 .empty-state {
@@ -1066,8 +1119,8 @@ ion-alert {
     min-width: 300px !important;
     max-width: 360px !important;
     background: #ffffff !important;
-    border: 1px solid rgba(223, 234, 211, 0.95);
-    box-shadow: 0 22px 48px -10px rgba(15, 23, 42, 0.26) !important;
+    border: 1px solid var(--app-border);
+    box-shadow: 0 22px 48px -10px rgba(15, 23, 42, 0.22) !important;
     overflow: hidden;
   }
 

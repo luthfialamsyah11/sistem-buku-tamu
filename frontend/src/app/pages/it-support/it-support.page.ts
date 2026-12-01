@@ -333,11 +333,15 @@ export class ItSupportPage implements OnInit, OnDestroy, ViewWillEnter {
   }
 
   openExportModal() {
+    this.resetExportFilters();
+    this.exportModalOpen.set(true);
+  }
+
+  resetExportFilters() {
     this.exportCategory.set('all');
     this.exportStatus.set('all');
     this.exportStartDate.set('');
     this.exportEndDate.set('');
-    this.exportModalOpen.set(true);
   }
 
   async generateExcel() {

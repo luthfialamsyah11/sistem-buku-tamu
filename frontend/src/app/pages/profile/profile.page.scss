@@ -1,0 +1,23 @@
+.profile-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+}
+
+.profile-col {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+
+  > .section-title:first-child {
+    margin-top: 4px;
+  }
+}

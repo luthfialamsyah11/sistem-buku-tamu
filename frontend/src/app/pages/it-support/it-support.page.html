@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="has-scroll-filter">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-button
@@ -8,14 +8,14 @@
         color="dark"
         title="Tampilkan / Sembunyikan Menu"
       >
-        <ion-icon slot="icon-only" name="menu-outline" style="font-size: 26px;"></ion-icon>
+        <ion-icon slot="icon-only" name="menu-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>IT Support</ion-title>
     <ion-buttons slot="end">
       <ion-button color="medium" (click)="openExportModal()">
-        <ion-icon name="document-text-outline" slot="start"></ion-icon>
-        Laporan
+        <ion-icon name="download-outline" slot="start"></ion-icon>
+        Excel
       </ion-button>
       <ion-button color="primary" (click)="openForm()">
         <ion-icon name="add-circle-outline" slot="start"></ion-icon>
@@ -25,290 +25,288 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="it-content" [scrollY]="false">
-  <div class="it-page-shell">
-    <div class="it-pinned-top">
-      <div class="it-pinned-inner">
-        <div class="it-stats-row">
-          <button
-            type="button"
-            class="it-kpi-card"
-            [class.active]="statusFilter() === 'all'"
-            (click)="setStatusFilter('all')"
+<ion-content [scrollY]="false">
+  <div class="pinned-page-shell">
+    <div class="scroll-filter-section">
+      <div class="it-filter-bar">
+        <ion-searchbar
+          class="app-search"
+          placeholder="Cari pelapor, departemen, petugas, atau kerusakan..."
+          [debounce]="50"
+          [value]="search()"
+          (ionInput)="search.set($any($event).detail.value || '')"
+        ></ion-searchbar>
+
+        <div class="it-filter-selects">
+          <select
+            class="it-select"
+            aria-label="Filter kategori"
+            [value]="categoryFilter()"
+            (change)="setCategoryFilter($any($event).target.value)"
           >
-            <div class="kpi-icon total">
-              <ion-icon name="documents-outline"></ion-icon>
-            </div>
-            <div class="kpi-content">
-              <span class="kpi-num">{{ stats().total }}</span>
-              <span class="kpi-label">Semua Komplain</span>
-            </div>
-          </button>
+            <option value="all">Semua Kategori</option>
+            <option value="hardware">Hardware ({{ hardwareCount() }})</option>
+            <option value="software">Software ({{ softwareCount() }})</option>
+          </select>
 
-          <button
-            type="button"
-            class="it-kpi-card"
-            [class.active]="statusFilter() === 'pending'"
-            (click)="setStatusFilter('pending')"
+          <select
+            class="it-select"
+            aria-label="Filter status"
+            [value]="statusFilter()"
+            (change)="statusFilter.set($any($event).target.value)"
           >
-            <div class="kpi-icon pending">
-              <ion-icon name="time-outline"></ion-icon>
-            </div>
-            <div class="kpi-content">
-              <span class="kpi-num">{{ stats().pending }}</span>
-              <span class="kpi-label">Menunggu</span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            class="it-kpi-card"
-            [class.active]="statusFilter() === 'in_progress'"
-            (click)="setStatusFilter('in_progress')"
-          >
-            <div class="kpi-icon progress">
-              <ion-icon name="sync-outline"></ion-icon>
-            </div>
-            <div class="kpi-content">
-              <span class="kpi-num">{{ stats().inProgress }}</span>
-              <span class="kpi-label">Sedang Diproses</span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            class="it-kpi-card"
-            [class.active]="statusFilter() === 'resolved'"
-            (click)="setStatusFilter('resolved')"
-          >
-            <div class="kpi-icon resolved">
-              <ion-icon name="checkmark-done-circle-outline"></ion-icon>
-            </div>
-            <div class="kpi-content">
-              <span class="kpi-num">{{ stats().resolved }}</span>
-              <span class="kpi-label">Selesai</span>
-            </div>
-          </button>
-        </div>
-
-        <div class="it-filter-panel">
-          <div class="it-search-box">
-            <ion-icon name="search-outline"></ion-icon>
-            <input
-              type="text"
-              class="it-search-input"
-              placeholder="Cari pelapor, departemen, petugas, jenis kerusakan, atau keluhan..."
-              [value]="search()"
-              (input)="search.set($any($event).target.value || '')"
-            />
-            @if (search()) {
-              <button type="button" class="clear-search-btn" (click)="search.set('')">
-                <ion-icon name="close-circle"></ion-icon>
-              </button>
-            }
-          </div>
-
-          <div class="it-filter-chips">
-            <div class="chip-group">
-              <button
-                type="button"
-                class="filter-pill"
-                [class.active]="categoryFilter() === 'all'"
-                (click)="setCategoryFilter('all')"
-              >
-                Semua Kategori
-              </button>
-              <button
-                type="button"
-                class="filter-pill"
-                [class.active]="categoryFilter() === 'hardware'"
-                (click)="setCategoryFilter('hardware')"
-              >
-                Hardware
-              </button>
-              <button
-                type="button"
-                class="filter-pill"
-                [class.active]="categoryFilter() === 'software'"
-                (click)="setCategoryFilter('software')"
-              >
-                Software
-              </button>
-            </div>
-
-            @if (isFilterActive()) {
-              <button type="button" class="reset-filter-btn" (click)="resetFilters()">
-                <ion-icon name="refresh-outline"></ion-icon>
-                Reset Filter
-              </button>
-            }
-          </div>
+            <option value="all">Semua Status ({{ stats().total }})</option>
+            <option value="pending">Menunggu ({{ stats().pending }})</option>
+            <option value="in_progress">Diproses ({{ stats().inProgress }})</option>
+            <option value="resolved">Selesai ({{ stats().resolved }})</option>
+            <option value="rejected">Ditolak ({{ stats().rejected }})</option>
+          </select>
         </div>
       </div>
     </div>
 
-    <div class="it-scroll-content">
-      <div class="page-body it-cards-body">
-
-    @if (items().length > 0) {
-      <div class="card-grid">
-        @for (item of items(); track item.id) {
-          <div class="card it-ticket-card">
-            <div class="ticket-top-row">
-              <div class="ticket-cat-badge" [class.software]="item.category === 'software'">
-                <span>{{ item.category === 'hardware' ? 'HARDWARE' : 'SOFTWARE' }}</span>
-              </div>
-              <span class="chip" [class]="statusMap[item.status].color">
-                {{ statusMap[item.status].label }}
-              </span>
-            </div>
-
-            <div class="ticket-header-info">
-              <h3 class="ticket-title">{{ item.damage_type }}</h3>
-              <p class="ticket-meta">
-                <b>{{ item.reporter_name }}</b> &bull; {{ item.department }}
-              </p>
-            </div>
-
-            <div class="ticket-details-box">
-              <div class="detail-row">
-                <ion-icon name="calendar-outline"></ion-icon>
-                <span>Tgl. Komplain: <b>{{ item.report_date | tanggal:'long' }}</b></span>
-              </div>
-              <div class="detail-row">
-                <ion-icon name="call-outline"></ion-icon>
-                <span>No. Kontak: <b>{{ item.reporter_phone }}</b></span>
-              </div>
-              <div class="detail-row">
-                <ion-icon name="person-outline"></ion-icon>
-                <span>Dikerjakan Oleh: <b>{{ item.handled_by || 'Belum ditentukan' }}</b></span>
-              </div>
-            </div>
-
-            <div class="ticket-complaint-box">
-              <span class="complaint-title">Kronologi / Keluhan:</span>
-              <p class="complaint-content">{{ item.complaint }}</p>
-            </div>
-
-            <div class="ticket-photos-section">
-              <div class="photo-column">
-                <span class="photo-heading">Foto Sebelum</span>
-                @if (item.photo_before) {
-                  <div
-                    class="photo-card-wrapper"
-                    (click)="openPreview(item.photo_before, 'Foto Sebelum: ' + item.damage_type)"
-                  >
-                    <img [src]="item.photo_before" alt="Foto sebelum perbaikan" class="photo-img" />
-                    <div class="photo-zoom-overlay">
-                      <ion-icon name="expand-outline"></ion-icon>
-                    </div>
-                  </div>
-                } @else {
-                  <div class="photo-placeholder">
-                    <ion-icon name="image-outline"></ion-icon>
-                    <span>Tidak ada foto</span>
-                  </div>
+    <div class="pinned-scroll-content">
+      <div class="page-body">
+        @if (items().length > 0) {
+          <div class="it-table-wrap">
+            <table class="it-table">
+              <thead>
+                <tr>
+                  <th class="col-issue">Kerusakan &amp; Keluhan</th>
+                  <th class="col-reporter">Pelapor</th>
+                  <th class="col-date">Tanggal &amp; Petugas</th>
+                  <th class="col-status">Status</th>
+                  <th class="col-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of items(); track item.id) {
+                  <tr>
+                    <td class="col-issue">
+                      <div class="issue-head">
+                        <span class="cell-primary">{{ item.damage_type }}</span>
+                        <span class="tbl-cat-pill" [class.software]="item.category === 'software'">
+                          {{ item.category === 'hardware' ? 'Hardware' : 'Software' }}
+                        </span>
+                      </div>
+                      <p class="cell-desc">{{ item.complaint }}</p>
+                      @if (item.photo_before || item.photo_after) {
+                        <div class="photo-links">
+                          @if (item.photo_before) {
+                            <button
+                              type="button"
+                              class="photo-link-btn"
+                              (click)="openPreview(item.photo_before, 'Foto Sebelum - ' + item.damage_type)"
+                            >
+                              <ion-icon name="image-outline"></ion-icon>
+                              Foto Sebelum
+                            </button>
+                          }
+                          @if (item.photo_after) {
+                            <button
+                              type="button"
+                              class="photo-link-btn"
+                              (click)="openPreview(item.photo_after, 'Foto Sesudah - ' + item.damage_type)"
+                            >
+                              <ion-icon name="image-outline"></ion-icon>
+                              Foto Sesudah
+                            </button>
+                          }
+                        </div>
+                      }
+                    </td>
+                    <td class="col-reporter">
+                      <div class="cell-primary">{{ item.reporter_name }}</div>
+                      <div class="cell-sub">{{ item.department }}</div>
+                      <div class="cell-sub">{{ item.reporter_phone }}</div>
+                    </td>
+                    <td class="col-date">
+                      <div class="cell-primary">{{ item.report_date | tanggal }}</div>
+                      <div class="cell-sub">{{ item.handled_by || 'Belum ada petugas' }}</div>
+                    </td>
+                    <td class="col-status">
+                      <span class="chip" [class]="statusMap[item.status].color">
+                        {{ statusMap[item.status].label }}
+                      </span>
+                    </td>
+                    <td class="col-actions">
+                      <div class="table-actions">
+                        @if (item.status === 'resolved' && item.photo_after) {
+                          <button
+                            type="button"
+                            class="tbl-btn icon-danger"
+                            title="Hapus"
+                            aria-label="Hapus"
+                            (click)="remove(item)"
+                          >
+                            <ion-icon name="trash-outline"></ion-icon>
+                          </button>
+                        } @else {
+                          @if (item.status === 'pending') {
+                            <button type="button" class="tbl-btn primary" (click)="setStatus(item, 'in_progress')">Proses</button>
+                            <button
+                              type="button"
+                              class="tbl-btn icon-danger"
+                              title="Tolak"
+                              aria-label="Tolak"
+                              (click)="setStatus(item, 'rejected')"
+                            >
+                              <ion-icon name="close-outline"></ion-icon>
+                            </button>
+                          }
+                          @if (item.status === 'in_progress') {
+                            <button type="button" class="tbl-btn primary" (click)="setStatus(item, 'resolved')">Selesai</button>
+                            <button
+                              type="button"
+                              class="tbl-btn icon-neutral"
+                              title="Kembalikan ke Menunggu"
+                              aria-label="Kembalikan ke Menunggu"
+                              (click)="setStatus(item, 'pending')"
+                            >
+                              <ion-icon name="arrow-undo-outline"></ion-icon>
+                            </button>
+                          }
+                          @if (item.status === 'rejected') {
+                            <button
+                              type="button"
+                              class="tbl-btn"
+                              title="Proses Ulang"
+                              (click)="setStatus(item, 'in_progress')"
+                            >
+                              Buka
+                            </button>
+                          }
+                          <button
+                            type="button"
+                            class="tbl-btn icon-edit"
+                            title="Edit"
+                            aria-label="Edit"
+                            (click)="openForm(item)"
+                          >
+                            <ion-icon name="create-outline"></ion-icon>
+                          </button>
+                          <button
+                            type="button"
+                            class="tbl-btn icon-danger"
+                            title="Hapus"
+                            aria-label="Hapus"
+                            (click)="remove(item)"
+                          >
+                            <ion-icon name="trash-outline"></ion-icon>
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
                 }
-              </div>
+              </tbody>
+            </table>
+          </div>
 
-              <div class="photo-column">
-                <span class="photo-heading">Foto Sesudah</span>
-                @if (item.photo_after) {
-                  <div
-                    class="photo-card-wrapper"
-                    (click)="openPreview(item.photo_after, 'Foto Sesudah: ' + item.damage_type)"
-                  >
-                    <img [src]="item.photo_after" alt="Foto sesudah perbaikan" class="photo-img" />
-                    <div class="photo-zoom-overlay">
-                      <ion-icon name="expand-outline"></ion-icon>
-                    </div>
-                  </div>
-                } @else {
-                  <div class="photo-placeholder">
-                    <ion-icon name="image-outline"></ion-icon>
-                    <span>Tidak ada foto</span>
-                  </div>
-                }
-              </div>
-            </div>
-
-            <div class="card-actions it-card-actions">
-              @if (item.status === 'resolved' && item.photo_after) {
-                <div class="completed-lock-info">
-                  <span>Selesai</span>
+          <div class="it-card-grid">
+            @for (item of items(); track item.id) {
+              <div class="card it-mobile-card">
+                <div class="mobile-card-head">
+                  <h3 class="card-title mobile-card-title">{{ item.damage_type }}</h3>
+                  <span class="chip" [class]="statusMap[item.status].color">
+                    {{ statusMap[item.status].label }}
+                  </span>
                 </div>
-                <ion-button fill="outline" color="danger" size="small" class="btn-delete-compact" (click)="remove(item)">
-                  <ion-icon name="trash-outline" slot="start"></ion-icon>
-                  Hapus
-                </ion-button>
-              } @else {
-                @if (item.status === 'pending') {
-                  <ion-button color="primary" size="small" (click)="setStatus(item, 'in_progress')">
-                    <ion-icon name="play-outline" slot="start"></ion-icon>
-                    Mulai Proses
-                  </ion-button>
-                  <ion-button fill="outline" color="danger" size="small" (click)="setStatus(item, 'rejected')">
-                    Tolak
-                  </ion-button>
+
+                <div class="mobile-sub-row">
+                  <span class="mobile-reporter">{{ item.reporter_name }} &bull; {{ item.department }}</span>
+                  <span class="mobile-cat-pill" [class.software]="item.category === 'software'">
+                    {{ item.category === 'hardware' ? 'Hardware' : 'Software' }}
+                  </span>
+                </div>
+
+                <p class="mobile-complaint">{{ item.complaint }}</p>
+
+                <div class="mobile-meta-line">
+                  <span>{{ item.report_date | tanggal }}</span>
+                  <span>&bull;</span>
+                  <span>{{ item.reporter_phone }}</span>
+                  @if (item.handled_by) {
+                    <span>&bull;</span>
+                    <span>Petugas: <b>{{ item.handled_by }}</b></span>
+                  }
+                </div>
+
+                @if (item.photo_before || item.photo_after) {
+                  <div class="mobile-photos">
+                    @if (item.photo_before) {
+                      <button
+                        type="button"
+                        class="mobile-photo-btn"
+                        (click)="openPreview(item.photo_before, 'Foto Sebelum - ' + item.damage_type)"
+                      >
+                        <img [src]="item.photo_before" alt="Foto sebelum" />
+                        <span>Sebelum</span>
+                      </button>
+                    }
+                    @if (item.photo_after) {
+                      <button
+                        type="button"
+                        class="mobile-photo-btn"
+                        (click)="openPreview(item.photo_after, 'Foto Sesudah - ' + item.damage_type)"
+                      >
+                        <img [src]="item.photo_after" alt="Foto sesudah" />
+                        <span>Sesudah</span>
+                      </button>
+                    }
+                  </div>
                 }
 
-                @if (item.status === 'in_progress') {
-                  <ion-button color="success" size="small" (click)="setStatus(item, 'resolved')">
-                    <ion-icon name="checkmark-outline" slot="start"></ion-icon>
-                    Tandai Selesai
-                  </ion-button>
-                  <ion-button fill="outline" color="medium" size="small" (click)="setStatus(item, 'pending')">
-                    Kembalikan
-                  </ion-button>
-                }
-
-                @if (item.status === 'rejected') {
-                  <ion-button fill="outline" color="medium" size="small" (click)="setStatus(item, 'in_progress')">
-                    <ion-icon name="refresh-outline" slot="start"></ion-icon>
-                    Buka Kembali
-                  </ion-button>
-                }
-
-                <ion-button fill="outline" color="primary" size="small" (click)="openForm(item)">
-                  <ion-icon name="create-outline" slot="start"></ion-icon>
-                  Edit
-                </ion-button>
-
-                <ion-button fill="outline" color="danger" size="small" (click)="remove(item)">
-                  <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
-                </ion-button>
-              }
+                <div class="card-actions">
+                  @if (item.status === 'resolved' && item.photo_after) {
+                    <div class="completed-lock-info">
+                      <span>Selesai</span>
+                    </div>
+                    <ion-button fill="outline" color="danger" size="small" class="btn-delete-compact" (click)="remove(item)">
+                      <ion-icon name="trash-outline" slot="start"></ion-icon>
+                      Hapus
+                    </ion-button>
+                  } @else {
+                    @if (item.status === 'pending') {
+                      <ion-button color="primary" size="small" (click)="setStatus(item, 'in_progress')">Proses</ion-button>
+                      <ion-button fill="outline" color="danger" size="small" (click)="setStatus(item, 'rejected')">Tolak</ion-button>
+                    }
+                    @if (item.status === 'in_progress') {
+                      <ion-button color="success" size="small" (click)="setStatus(item, 'resolved')">Selesai</ion-button>
+                      <ion-button fill="outline" color="medium" size="small" (click)="setStatus(item, 'pending')">Tunda</ion-button>
+                    }
+                    @if (item.status === 'rejected') {
+                      <ion-button fill="outline" color="medium" size="small" (click)="setStatus(item, 'in_progress')">Buka</ion-button>
+                    }
+                    <ion-button fill="outline" color="primary" size="small" (click)="openForm(item)">Edit</ion-button>
+                    <ion-button fill="outline" color="danger" size="small" (click)="remove(item)">
+                      <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+                    </ion-button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-icon">
+              <ion-icon name="construct-outline"></ion-icon>
             </div>
+            <h3>{{ isFilterActive() ? 'Data Tidak Ditemukan' : 'Belum Ada Data Komplain' }}</h3>
+            <p>
+              {{
+                isFilterActive()
+                  ? 'Coba ubah kata kunci atau filter.'
+                  : 'Klik tombol Tambah untuk mencatat komplain baru.'
+              }}
+            </p>
+            @if (isFilterActive()) {
+              <ion-button fill="outline" color="primary" size="small" class="empty-action-btn" (click)="resetFilters()">
+                Reset Filter
+              </ion-button>
+            }
           </div>
         }
-      </div>
-    } @else {
-      <div class="empty-state">
-        <div class="empty-icon">
-          <ion-icon [name]="isFilterActive() ? 'filter-circle-outline' : 'construct-outline'"></ion-icon>
-        </div>
-        <h3>{{ isFilterActive() ? 'Tidak Ada Data yang Cocok' : 'Belum Ada Data Komplain IT' }}</h3>
-        <p>
-          {{
-            isFilterActive()
-              ? 'Tidak ada komplain yang cocok dengan kata kunci atau filter status/kategori saat ini.'
-              : 'Klik tombol di bawah ini untuk mencatat komplain atau laporan kerusakan pertama.'
-          }}
-        </p>
-
-        @if (isFilterActive()) {
-          <ion-button fill="outline" color="primary" style="margin-top: 16px;" (click)="resetFilters()">
-            <ion-icon name="refresh-outline" slot="start"></ion-icon>
-            Tampilkan Semua Data
-          </ion-button>
-        } @else {
-          <ion-button color="primary" style="margin-top: 16px;" (click)="openForm()">
-            <ion-icon name="add-circle-outline" slot="start"></ion-icon>
-            Catat Komplain Baru
-          </ion-button>
-        }
-      </div>
-    }
       </div>
     </div>
   </div>
@@ -317,7 +315,7 @@
     <ng-template>
       <ion-header>
         <ion-toolbar>
-          <ion-title>{{ editingId() ? 'Edit Komplain IT' : 'Catat Komplain IT Baru' }}</ion-title>
+          <ion-title>{{ editingId() ? 'Edit Komplain' : 'Tambah Komplain' }}</ion-title>
           <ion-buttons slot="end">
             <ion-button (click)="modalOpen.set(false)">Tutup</ion-button>
           </ion-buttons>
@@ -393,7 +391,7 @@
 
         <ion-textarea
           class="field"
-          label="Detail Keluhan *"
+          label="Keluhan *"
           labelPlacement="stacked"
           fill="outline"
           [rows]="3"
@@ -413,7 +411,7 @@
 
           <ion-select
             class="field"
-            label="Status Komplain"
+            label="Status"
             labelPlacement="stacked"
             fill="outline"
             cancelText="Batal"
@@ -427,7 +425,7 @@
           </ion-select>
         </div>
 
-        <div class="form-section">Dokumentasi Foto Perbaikan</div>
+        <div class="form-section">Foto Perbaikan</div>
 
         <div class="photo-upload-grid">
           <div class="photo-upload-box">
@@ -444,13 +442,13 @@
                 <img [src]="form.photo_before" alt="Foto sebelum" />
               </div>
               <div class="upload-btn-row">
-                <ion-button size="small" fill="outline" (click)="beforeFileInput.click()">Ganti Foto</ion-button>
+                <ion-button size="small" fill="outline" (click)="beforeFileInput.click()">Ganti</ion-button>
                 <ion-button size="small" fill="outline" color="danger" (click)="removePhoto('before')">Hapus</ion-button>
               </div>
             } @else {
               <button type="button" class="upload-dropzone" (click)="beforeFileInput.click()">
-                <ion-icon name="cloud-upload-outline"></ion-icon>
-                <span>Upload Foto Sebelum</span>
+                <ion-icon name="camera-outline"></ion-icon>
+                <span>Pilih Foto</span>
               </button>
             }
           </div>
@@ -469,13 +467,13 @@
                 <img [src]="form.photo_after" alt="Foto sesudah" />
               </div>
               <div class="upload-btn-row">
-                <ion-button size="small" fill="outline" (click)="afterFileInput.click()">Ganti Foto</ion-button>
+                <ion-button size="small" fill="outline" (click)="afterFileInput.click()">Ganti</ion-button>
                 <ion-button size="small" fill="outline" color="danger" (click)="removePhoto('after')">Hapus</ion-button>
               </div>
             } @else {
               <button type="button" class="upload-dropzone" (click)="afterFileInput.click()">
-                <ion-icon name="cloud-upload-outline"></ion-icon>
-                <span>Upload Foto Sesudah</span>
+                <ion-icon name="camera-outline"></ion-icon>
+                <span>Pilih Foto</span>
               </button>
             }
           </div>
@@ -485,7 +483,7 @@
       <ion-footer class="form-footer">
         <ion-toolbar>
           <ion-button expand="block" (click)="save()">
-            {{ editingId() ? 'Simpan Perubahan' : 'Simpan Komplain IT' }}
+            {{ editingId() ? 'Simpan Perubahan' : 'Simpan Komplain' }}
           </ion-button>
         </ion-toolbar>
       </ion-footer>
@@ -502,7 +500,7 @@
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
-      <ion-content class="ion-padding" style="--background: #0f172a;">
+      <ion-content class="ion-padding preview-modal-content">
         @if (previewImage(); as img) {
           <div class="image-preview-stage">
             <img [src]="img.src" [alt]="img.title" class="full-preview-img" />
@@ -512,162 +510,113 @@
     </ng-template>
   </ion-modal>
 
-  <ion-modal [isOpen]="exportModalOpen()" (didDismiss)="exportModalOpen.set(false)">
+  <ion-modal class="export-modal" [isOpen]="exportModalOpen()" (didDismiss)="exportModalOpen.set(false)">
     <ng-template>
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Export Laporan Excel</ion-title>
-          <ion-buttons slot="end">
-            <ion-button (click)="exportModalOpen.set(false)">Tutup</ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
-
-      <ion-content class="ion-padding export-modal-content">
-        <div class="export-banner">
-          <div class="export-icon-wrap">
-            <ion-icon name="stats-chart-outline"></ion-icon>
-          </div>
-          <div>
-            <h3 class="export-banner-title">Rekapitulasi IT Support & Helpdesk</h3>
-            <p class="export-banner-sub">Perumdam Tirta Tarum Karawang</p>
-          </div>
-        </div>
-
-        <div class="export-section">
-          <label class="export-section-label">Pilih Peran / Kategori Laporan</label>
-          <div class="export-cat-options">
-            <button
-              type="button"
-              class="export-cat-btn"
-              [class.active]="exportCategory() === 'all'"
-              (click)="exportCategory.set('all')"
-            >
-              <div class="cat-btn-top">
-                <ion-icon name="albums-outline"></ion-icon>
-                <span class="cat-badge">{{ stats().total }}</span>
-              </div>
-              <span class="cat-btn-title">Semua Data</span>
-              <span class="cat-btn-sub">Multi-Sheet (Rekap, Hardware, Software)</span>
-            </button>
-
-            <button
-              type="button"
-              class="export-cat-btn"
-              [class.active]="exportCategory() === 'hardware'"
-              (click)="exportCategory.set('hardware')"
-            >
-              <div class="cat-btn-top">
-                <ion-icon name="hardware-chip-outline"></ion-icon>
-                <span class="cat-badge">{{ hardwareCount() }}</span>
-              </div>
-              <span class="cat-btn-title">Hardware</span>
-              <span class="cat-btn-sub">Khusus Perangkat Keras</span>
-            </button>
-
-            <button
-              type="button"
-              class="export-cat-btn"
-              [class.active]="exportCategory() === 'software'"
-              (click)="exportCategory.set('software')"
-            >
-              <div class="cat-btn-top">
-                <ion-icon name="code-slash-outline"></ion-icon>
-                <span class="cat-badge">{{ softwareCount() }}</span>
-              </div>
-              <span class="cat-btn-title">Software</span>
-              <span class="cat-btn-sub">Khusus Perangkat Lunak</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="export-section">
-          <ion-select
-            class="field"
-            label="Filter Status Penanganan"
-            labelPlacement="stacked"
-            fill="outline"
-            cancelText="Batal"
-            okText="Pilih"
-            [value]="exportStatus()"
-            (ionChange)="exportStatus.set($any($event).detail.value)"
+      <div class="export-dialog">
+        <div class="export-dialog-head">
+          <h3>Export Laporan Excel</h3>
+          <button
+            type="button"
+            class="export-close-btn"
+            (click)="exportModalOpen.set(false)"
+            aria-label="Tutup"
           >
-            <ion-select-option value="all">Semua Status</ion-select-option>
-            <ion-select-option value="pending">Menunggu</ion-select-option>
-            <ion-select-option value="in_progress">Sedang Diproses</ion-select-option>
-            <ion-select-option value="resolved">Selesai</ion-select-option>
-            <ion-select-option value="rejected">Ditolak</ion-select-option>
-          </ion-select>
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
         </div>
 
-        <div class="export-section">
-          <label class="export-section-label">Filter Rentang Tanggal (Opsional)</label>
-          <div class="date-range-grid">
-            <div class="app-form-group" style="margin-bottom: 0;">
-              <label class="app-form-label">Dari Tanggal</label>
-              <div class="app-input-box">
-                <ion-icon name="calendar-outline" class="app-input-icon"></ion-icon>
-                <input
-                  type="date"
-                  class="app-native-input"
-                  [value]="exportStartDate()"
-                  (input)="exportStartDate.set($any($event).target.value || '')"
-                  (change)="exportStartDate.set($any($event).target.value || '')"
-                />
-              </div>
+        <div class="export-dialog-body">
+          <div class="export-grid">
+            <div class="export-field">
+              <label for="exp-cat">Kategori</label>
+              <select
+                id="exp-cat"
+                class="export-input"
+                [value]="exportCategory()"
+                (change)="exportCategory.set($any($event).target.value)"
+              >
+                <option value="all">Semua ({{ stats().total }})</option>
+                <option value="hardware">Hardware ({{ hardwareCount() }})</option>
+                <option value="software">Software ({{ softwareCount() }})</option>
+              </select>
             </div>
 
-            <div class="app-form-group" style="margin-bottom: 0;">
-              <label class="app-form-label">Sampai Tanggal</label>
-              <div class="app-input-box">
-                <ion-icon name="calendar-outline" class="app-input-icon"></ion-icon>
-                <input
-                  type="date"
-                  class="app-native-input"
-                  [value]="exportEndDate()"
-                  (input)="exportEndDate.set($any($event).target.value || '')"
-                  (change)="exportEndDate.set($any($event).target.value || '')"
-                />
-              </div>
+            <div class="export-field">
+              <label for="exp-status">Status</label>
+              <select
+                id="exp-status"
+                class="export-input"
+                [value]="exportStatus()"
+                (change)="exportStatus.set($any($event).target.value)"
+              >
+                <option value="all">Semua Status</option>
+                <option value="pending">Menunggu</option>
+                <option value="in_progress">Sedang Diproses</option>
+                <option value="resolved">Selesai</option>
+                <option value="rejected">Ditolak</option>
+              </select>
             </div>
           </div>
+
+          <div class="export-grid">
+            <div class="export-field">
+              <label for="exp-start">Dari Tanggal</label>
+              <input
+                id="exp-start"
+                type="date"
+                class="export-input"
+                [value]="exportStartDate()"
+                (input)="exportStartDate.set($any($event).target.value || '')"
+                (change)="exportStartDate.set($any($event).target.value || '')"
+              />
+            </div>
+
+            <div class="export-field">
+              <label for="exp-end">Sampai Tanggal</label>
+              <input
+                id="exp-end"
+                type="date"
+                class="export-input"
+                [value]="exportEndDate()"
+                (input)="exportEndDate.set($any($event).target.value || '')"
+                (change)="exportEndDate.set($any($event).target.value || '')"
+              />
+            </div>
+          </div>
+
+          <div class="export-info-bar">
+            <span>
+              <b>{{ filteredExportItems().length }} data</b> siap diunduh
+              @if (exportCategory() === 'all') {
+                ({{ exportHardwareCount() }} Hardware, {{ exportSoftwareCount() }} Software)
+              }
+            </span>
+            @if (exportCategory() !== 'all' || exportStatus() !== 'all' || exportStartDate() || exportEndDate()) {
+              <button type="button" class="export-reset-link" (click)="resetExportFilters()">Reset</button>
+            }
+          </div>
         </div>
 
-        <div class="export-preview-card">
-          <div class="preview-row">
-            <span class="preview-lbl">Format Dokumen</span>
-            <span class="preview-val text-green font-bold">Microsoft Excel (.xlsx)</span>
-          </div>
-          <div class="preview-row">
-            <span class="preview-lbl">Total Data Terpilih</span>
-            <span class="preview-val font-bold">{{ filteredExportItems().length }} Data Komplain</span>
-          </div>
-          <div class="preview-breakdown">
-            <span class="chip-mini">Hardware: {{ exportHardwareCount() }}</span>
-            <span class="chip-mini">Software: {{ exportSoftwareCount() }}</span>
-          </div>
-        </div>
-      </ion-content>
-
-      <ion-footer class="form-footer">
-        <ion-toolbar>
-          <ion-button
-            expand="block"
-            color="success"
-            class="download-excel-btn"
+        <div class="export-dialog-foot">
+          <button type="button" class="export-btn-cancel" (click)="exportModalOpen.set(false)">
+            Batal
+          </button>
+          <button
+            type="button"
+            class="export-btn-submit"
             [disabled]="filteredExportItems().length === 0 || exporting()"
             (click)="generateExcel()"
           >
             @if (exporting()) {
-              <ion-spinner name="crescent" slot="start"></ion-spinner>
-              Menyiapkan File Excel...
+              <ion-spinner name="crescent"></ion-spinner>
+              Menyiapkan...
             } @else {
-              <ion-icon name="cloud-download-outline" slot="start"></ion-icon>
-              Download Laporan Excel (.xlsx)
+              <ion-icon name="download-outline"></ion-icon>
+              Unduh Excel
             }
-          </ion-button>
-        </ion-toolbar>
-      </ion-footer>
+          </button>
+        </div>
+      </div>
     </ng-template>
   </ion-modal>
 </ion-content>

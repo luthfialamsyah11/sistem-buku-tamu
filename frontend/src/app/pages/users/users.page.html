@@ -1,9 +1,17 @@
 <ion-header class="has-scroll-filter">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/akun"></ion-back-button>
+      <ion-button
+        class="sidebar-toggle-btn"
+        (click)="openMenu()"
+        fill="clear"
+        color="dark"
+        title="Tampilkan / Sembunyikan Menu"
+      >
+        <ion-icon slot="icon-only" name="menu-outline"></ion-icon>
+      </ion-button>
     </ion-buttons>
-    <ion-title>Kelola User</ion-title>
+    <ion-title>Kelola Pengguna</ion-title>
     <ion-buttons slot="end">
       <ion-button color="primary" (click)="openForm()">
         <ion-icon name="person-add-outline" slot="start"></ion-icon>
@@ -16,52 +24,173 @@
 <ion-content [scrollY]="false">
   <div class="pinned-page-shell">
     <div class="scroll-filter-section">
-      <ion-searchbar
-        class="app-search"
-        placeholder="Cari nama, NIP, atau departemen..."
-        [debounce]="250"
-        [(ngModel)]="search"
-        (ionInput)="load()"
-      ></ion-searchbar>
+      <div class="users-filter-bar">
+        <ion-searchbar
+          class="app-search"
+          placeholder="Cari nama, NIP, departemen, atau telepon..."
+          [debounce]="50"
+          [value]="search()"
+          (ionInput)="search.set($any($event).detail.value || '')"
+        ></ion-searchbar>
+
+        <select
+          class="users-select"
+          aria-label="Filter role"
+          [value]="roleFilter()"
+          (change)="roleFilter.set($any($event).target.value)"
+        >
+          <option value="all">Semua Role ({{ roleCounts().all }})</option>
+          <option value="admin">Admin ({{ roleCounts().admin }})</option>
+          <option value="resepsionis">Resepsionis ({{ roleCounts().resepsionis }})</option>
+          <option value="sekretaris">Sekretaris ({{ roleCounts().sekretaris }})</option>
+        </select>
+      </div>
     </div>
 
     <div class="pinned-scroll-content">
       <div class="page-body">
-        <div class="card-grid">
-          @for (u of users(); track u.id) {
-            <div class="card">
-              <div class="card-row">
-                <div class="avatar">{{ u.name | initials }}</div>
-                <div class="flex-1 min-w-0">
-                  <h3 class="card-title">{{ u.name }}</h3>
-                  <p class="card-subtitle">NIP: <b>{{ u.nip }}</b> &bull; {{ u.department || 'Staf' }}{{ u.phone ? ' &bull; ' + u.phone : '' }}</p>
-                </div>
-                <span class="chip" [class]="u.role === 'admin' ? 'primary' : (u.role === 'sekretaris' ? 'warning' : 'success')">
-                  {{ u.role }}
-                </span>
-              </div>
+        @if (filteredUsers().length > 0) {
+          <div class="users-table-wrap">
+            <table class="users-table">
+              <thead>
+                <tr>
+                  <th class="col-user">Pengguna</th>
+                  <th class="col-nip">NIP</th>
+                  <th class="col-dept">Departemen</th>
+                  <th class="col-phone">No. Telepon</th>
+                  <th class="col-role">Role</th>
+                  <th class="col-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (u of filteredUsers(); track u.id) {
+                  <tr>
+                    <td class="col-user">
+                      <div class="user-cell">
+                        <span class="user-avatar-sm" [class.is-admin]="u.role === 'admin'">
+                          {{ u.name | initials }}
+                        </span>
+                        <div class="user-name-wrap">
+                          <span class="user-name-text">{{ u.name }}</span>
+                          @if (isCurrentUser(u)) {
+                            <span class="self-tag">(Anda)</span>
+                          }
+                        </div>
+                      </div>
+                    </td>
+                    <td class="col-nip">{{ u.nip }}</td>
+                    <td class="col-dept">
+                      <span class="dept-text">{{ u.department || '-' }}</span>
+                    </td>
+                    <td class="col-phone">{{ u.phone || '-' }}</td>
+                    <td class="col-role">
+                      <span
+                        class="chip"
+                        [class]="u.role === 'admin' ? 'success' : (u.role === 'sekretaris' ? 'warning' : 'primary')"
+                      >
+                        {{ roleLabel(u.role) }}
+                      </span>
+                    </td>
+                    <td class="col-actions">
+                      <div class="table-actions">
+                        <button
+                          type="button"
+                          class="tbl-btn icon-edit"
+                          title="Edit"
+                          aria-label="Edit"
+                          (click)="openForm(u)"
+                        >
+                          <ion-icon name="create-outline"></ion-icon>
+                        </button>
+                        @if (!isCurrentUser(u)) {
+                          <button
+                            type="button"
+                            class="tbl-btn icon-danger"
+                            title="Hapus"
+                            aria-label="Hapus"
+                            (click)="remove(u)"
+                          >
+                            <ion-icon name="trash-outline"></ion-icon>
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
 
-              <div class="card-actions">
-                <ion-button fill="outline" color="primary" size="small" (click)="openForm(u)">
-                  <ion-icon name="create-outline" slot="start"></ion-icon>
-                  Edit
-                </ion-button>
-                <ion-button fill="outline" color="danger" size="small" (click)="remove(u)">
-                  <ion-icon name="trash-outline" slot="start"></ion-icon>
-                  Hapus
-                </ion-button>
+          <div class="users-card-grid">
+            @for (u of filteredUsers(); track u.id) {
+              <div class="card user-mobile-card">
+                <div class="card-row">
+                  <div class="avatar" [class.user-avatar-admin]="u.role === 'admin'">
+                    {{ u.name | initials }}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="user-card-name-row">
+                      <h3 class="card-title">{{ u.name }}</h3>
+                      @if (isCurrentUser(u)) {
+                        <span class="self-tag">(Anda)</span>
+                      }
+                    </div>
+                    <p class="card-subtitle">NIP {{ u.nip }}</p>
+                  </div>
+                  <span
+                    class="chip"
+                    [class]="u.role === 'admin' ? 'success' : (u.role === 'sekretaris' ? 'warning' : 'primary')"
+                  >
+                    {{ roleLabel(u.role) }}
+                  </span>
+                </div>
+
+                <div class="card-info">
+                  <div class="meta">
+                    <ion-icon name="business-outline"></ion-icon>
+                    <span>Departemen: <b>{{ u.department || '-' }}</b></span>
+                  </div>
+                  <div class="meta">
+                    <ion-icon name="call-outline"></ion-icon>
+                    <span>Telepon: <b>{{ u.phone || '-' }}</b></span>
+                  </div>
+                </div>
+
+                <div class="card-actions">
+                  <ion-button fill="outline" color="primary" size="small" (click)="openForm(u)">
+                    <ion-icon name="create-outline" slot="start"></ion-icon>
+                    Edit
+                  </ion-button>
+                  @if (!isCurrentUser(u)) {
+                    <ion-button fill="outline" color="danger" size="small" (click)="remove(u)">
+                      <ion-icon name="trash-outline" slot="start"></ion-icon>
+                      Hapus
+                    </ion-button>
+                  }
+                </div>
               </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-icon">
+              <ion-icon name="people-outline"></ion-icon>
             </div>
-          } @empty {
-            <div class="empty-state">
-              <div class="empty-icon">
-                <ion-icon name="people-outline"></ion-icon>
-              </div>
-              <h3>Belum Ada Pengguna</h3>
-              <p>Klik tombol Tambah di kanan atas untuk membuat akun user baru.</p>
-            </div>
-          }
-        </div>
+            <h3>{{ isFilterActive() ? 'Pengguna Tidak Ditemukan' : 'Belum Ada Pengguna' }}</h3>
+            <p>
+              {{
+                isFilterActive()
+                  ? 'Coba ubah kata kunci atau filter role.'
+                  : 'Klik tombol Tambah untuk membuat akun pengguna baru.'
+              }}
+            </p>
+            @if (isFilterActive()) {
+              <ion-button fill="outline" color="primary" size="small" class="empty-action-btn" (click)="resetFilters()">
+                Reset Filter
+              </ion-button>
+            }
+          </div>
+        }
       </div>
     </div>
   </div>
@@ -160,4 +289,3 @@
     </ng-template>
   </ion-modal>
 </ion-content>
-

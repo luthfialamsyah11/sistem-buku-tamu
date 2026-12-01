@@ -8,7 +8,7 @@
         color="dark"
         title="Tampilkan / Sembunyikan Menu"
       >
-        <ion-icon slot="icon-only" name="menu-outline" style="font-size: 26px;"></ion-icon>
+        <ion-icon slot="icon-only" name="menu-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Beranda</ion-title>
@@ -128,7 +128,7 @@
             >
               <div class="it-dash-top">
                 <span class="it-cat" [class.software]="t.category === 'software'">
-                  {{ t.category === 'software' ? 'SOFTWARE' : 'HARDWARE' }}
+                  {{ t.category === 'software' ? 'Software' : 'Hardware' }}
                 </span>
                 <span class="chip" [class]="itStatus[t.status]?.color">
                   {{ itStatus[t.status]?.label }}
@@ -141,11 +141,11 @@
               <div class="it-dash-meta">
                 <div class="meta">
                   <ion-icon name="calendar-outline"></ion-icon>
-                  <span>Tgl. Komplain: <b>{{ t.report_date | tanggal }}</b></span>
+                  <span>Tanggal: <b>{{ t.report_date | tanggal }}</b></span>
                 </div>
                 <div class="meta">
                   <ion-icon name="person-outline"></ion-icon>
-                  <span>Dikerjakan Oleh: <b>{{ t.handled_by || 'Belum ditentukan' }}</b></span>
+                  <span>Petugas: <b>{{ t.handled_by || 'Belum ada' }}</b></span>
                 </div>
               </div>
             </div>

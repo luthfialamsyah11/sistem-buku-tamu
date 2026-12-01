@@ -1,0 +1,76 @@
+.filter-date-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+
+  @media (min-width: 520px) {
+    width: auto;
+    flex-shrink: 0;
+  }
+}
+
+.date-input {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  padding: 0 12px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--ion-text-color);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+
+  &::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &::-webkit-datetime-edit {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+  }
+
+  &:focus {
+    border-color: #15803d;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+  }
+
+  @media (min-width: 520px) {
+    width: 168px;
+    flex: 0 0 168px;
+  }
+
+  @media (min-width: 768px) {
+    height: 42px;
+    width: 185px;
+    flex: 0 0 185px;
+  }
+}
+
+.room-schedule-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  margin-top: 4px;
+}

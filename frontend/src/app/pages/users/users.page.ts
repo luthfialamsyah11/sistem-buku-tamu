@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
+import { IonicModule, MenuController, ViewWillEnter } from '@ionic/angular/lazy';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Role, User } from '../../core/models';
@@ -11,10 +11,12 @@ import { SHARED_PIPES } from '../../shared/pipes';
   selector: 'app-users',
   imports: [FormsModule, IonicModule, ...SHARED_PIPES],
   templateUrl: './users.page.html',
+  styleUrls: ['./users.page.scss'],
 })
 export class UsersPage implements OnInit, OnDestroy, ViewWillEnter {
   private api = inject(ApiService);
   private ui = inject(UiService);
+  private menuCtrl = inject(MenuController);
   readonly auth = inject(AuthService);
 
   readonly users = signal<User[]>([]);
@@ -22,10 +24,42 @@ export class UsersPage implements OnInit, OnDestroy, ViewWillEnter {
   readonly editingId = signal<number | null>(null);
   readonly showPwd = signal(false);
 
-  search = '';
+  readonly search = signal('');
+  readonly roleFilter = signal<'all' | Role>('all');
+
   form = this.emptyForm();
-  private syncInterval: any = null;
+  private syncInterval: ReturnType<typeof setInterval> | null = null;
   private isSaving = false;
+
+  readonly isFilterActive = computed(() => {
+    return !!this.search().trim() || this.roleFilter() !== 'all';
+  });
+
+  readonly roleCounts = computed(() => {
+    const all = this.users();
+    return {
+      all: all.length,
+      admin: all.filter((u) => u.role === 'admin').length,
+      resepsionis: all.filter((u) => u.role === 'resepsionis').length,
+      sekretaris: all.filter((u) => u.role === 'sekretaris').length,
+    };
+  });
+
+  readonly filteredUsers = computed(() => {
+    const q = this.search().toLowerCase().trim();
+    const role = this.roleFilter();
+
+    return this.users().filter((u) => {
+      const matchRole = role === 'all' || u.role === role;
+      const matchQuery =
+        !q ||
+        u.name.toLowerCase().includes(q) ||
+        u.nip.toLowerCase().includes(q) ||
+        (u.department || '').toLowerCase().includes(q) ||
+        (u.phone || '').toLowerCase().includes(q);
+      return matchRole && matchQuery;
+    });
+  });
 
   ngOnInit() {
     const cached = this.api.peek<User[]>('/users');
@@ -43,11 +77,36 @@ export class UsersPage implements OnInit, OnDestroy, ViewWillEnter {
   }
 
   ngOnDestroy() {
-    clearInterval(this.syncInterval);
+    if (this.syncInterval) {
+      clearInterval(this.syncInterval);
+    }
   }
 
   ionViewWillEnter() {
     this.load(true);
+  }
+
+  openMenu() {
+    if (this.auth.isDesktop) {
+      this.auth.toggleDesktopSidebar();
+    } else {
+      this.menuCtrl.toggle('admin-menu');
+    }
+  }
+
+  roleLabel(role: Role): string {
+    if (role === 'admin') return 'Admin';
+    if (role === 'resepsionis') return 'Resepsionis';
+    return 'Sekretaris';
+  }
+
+  isCurrentUser(u: User): boolean {
+    return u.id === this.auth.user()?.id;
+  }
+
+  resetFilters() {
+    this.search.set('');
+    this.roleFilter.set('all');
   }
 
   emptyForm() {
@@ -71,20 +130,21 @@ export class UsersPage implements OnInit, OnDestroy, ViewWillEnter {
     }
   }
 
-  sanitizeFormNip(event?: any) {
-    const raw = event?.target?.value ?? this.form.nip ?? '';
+  sanitizeFormNip(event?: Event) {
+    const target = event?.target as HTMLInputElement | null;
+    const raw = target?.value ?? this.form.nip ?? '';
     const clean = String(raw).replace(/\D/g, '').slice(0, 6);
     this.form.nip = clean;
-    if (event?.target) {
-      event.target.value = clean;
+    if (target) {
+      target.value = clean;
     }
   }
 
   async load(silent = false) {
     if (!this.auth.isLoggedIn) return;
     try {
-      const res = await this.api.get<User[]>('/users', { search: this.search });
-      this.users.set(res.data);
+      const res = await this.api.get<User[]>('/users');
+      this.users.set(res.data || []);
     } catch (err) {
       if (!silent && this.auth.isLoggedIn) this.ui.error(err);
     }
@@ -155,12 +215,12 @@ export class UsersPage implements OnInit, OnDestroy, ViewWillEnter {
   }
 
   async remove(item: User) {
-    const ok = await this.ui.confirm('Hapus User', `Hapus akun "${item.name}"?`);
+    const ok = await this.ui.confirm('Hapus Pengguna', `Hapus akun "${item.name}"?`);
     if (!ok) return;
 
     try {
       const res = await this.api.delete(`/users/${item.id}`);
-      this.ui.toast(res.message || 'User dihapus', 'dark');
+      this.ui.toast(res.message || 'Pengguna dihapus', 'dark');
       this.load();
     } catch (err) {
       this.ui.error(err);

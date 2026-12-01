@@ -8,22 +8,22 @@
         color="dark"
         title="Tampilkan / Sembunyikan Menu"
       >
-        <ion-icon slot="icon-only" name="menu-outline" style="font-size: 26px;"></ion-icon>
+        <ion-icon slot="icon-only" name="menu-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Rapat & Ruangan</ion-title>
     <ion-buttons slot="end">
       @if (activeSegment() === 'meetings' && auth.canManageMeetings()) {
-      <ion-button color="primary" (click)="openForm()">
-        <ion-icon name="add-circle-outline" slot="start"></ion-icon>
-        Buat Rapat
-      </ion-button>
+        <ion-button color="primary" (click)="openForm()">
+          <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+          Tambah
+        </ion-button>
       }
       @if (activeSegment() === 'rooms' && auth.canManageRooms()) {
-      <ion-button color="primary" (click)="openRoomForm()">
-        <ion-icon name="add-circle-outline" slot="start"></ion-icon>
-        Tambah Ruangan
-      </ion-button>
+        <ion-button color="primary" (click)="openRoomForm()">
+          <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+          Tambah
+        </ion-button>
       }
     </ion-buttons>
   </ion-toolbar>

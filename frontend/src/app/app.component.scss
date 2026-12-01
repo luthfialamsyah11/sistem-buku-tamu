@@ -1,0 +1,311 @@
+ion-menu.mobile-admin-menu {
+  --width: 272px;
+  --max-width: 85vw;
+
+  .mobile-drawer-inner {
+    width: 100%;
+    height: 100%;
+    background: #14532d;
+  }
+}
+
+.desktop-sidebar {
+  display: none;
+}
+
+.app-layout-wrapper {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.app-main-stage {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.ds-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #14532d;
+  box-sizing: border-box;
+}
+
+.ds-brand-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px;
+  background: #0f3d21;
+  border-bottom: 2px solid #eab308;
+}
+
+.ds-brand-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.ds-logo-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px;
+
+  .ds-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.ds-brand-titles {
+  min-width: 0;
+}
+
+.ds-app-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.2px;
+  line-height: 1.2;
+}
+
+.ds-app-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fde047;
+  letter-spacing: 0.7px;
+}
+
+.ds-hide-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+
+  ion-icon {
+    font-size: 17px;
+  }
+
+  &:hover {
+    background: rgba(250, 204, 21, 0.18);
+    border-color: rgba(250, 204, 21, 0.5);
+    color: #fde047;
+  }
+}
+
+.ds-nav-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ds-section-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 10px 6px 8px;
+}
+
+.ds-section-label {
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(254, 240, 138, 0.72);
+  letter-spacing: 0.8px;
+}
+
+.ds-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.84);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+
+  ion-icon {
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.65);
+    flex-shrink: 0;
+    transition: color 0.16s ease;
+  }
+
+  span {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.45;
+    padding-bottom: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+
+    ion-icon {
+      color: #fde047;
+    }
+  }
+
+  &.active {
+    background: rgba(250, 204, 21, 0.16);
+    border-color: rgba(250, 204, 21, 0.32);
+    border-left: 3px solid #facc15;
+    color: #ffffff;
+    font-weight: 700;
+
+    ion-icon {
+      color: #facc15;
+    }
+  }
+}
+
+.ds-footer {
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0f3d21;
+}
+
+.ds-user-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 10px;
+  cursor: pointer;
+}
+
+.ds-user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #facc15;
+  color: #14532d;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.ds-user-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.ds-user-name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  padding-bottom: 1px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-user-role {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.ds-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+
+  ion-icon {
+    font-size: 17px;
+  }
+
+  &:hover {
+    background: rgba(220, 38, 38, 0.22);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+  }
+}
+
+@media (min-width: 1024px) {
+  ion-menu.mobile-admin-menu {
+    display: none !important;
+  }
+
+  .desktop-sidebar {
+    display: block;
+    width: 248px;
+    min-width: 248px;
+    height: 100%;
+    background: #14532d;
+    border-right: 1px solid #0f3d21;
+    z-index: 100;
+    overflow: hidden;
+    transition: width 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+                min-width 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.18s ease;
+
+    &.collapsed {
+      width: 0;
+      min-width: 0;
+      border-right-color: transparent;
+    }
+
+    .ds-inner {
+      width: 248px;
+    }
+  }
+}

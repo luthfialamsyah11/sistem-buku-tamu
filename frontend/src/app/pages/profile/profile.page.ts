@@ -10,6 +10,7 @@ import { UiService } from '../../core/ui.service';
   selector: 'app-profile',
   imports: [FormsModule, IonicModule],
   templateUrl: './profile.page.html',
+  styleUrls: ['./profile.page.scss'],
 })
 export class ProfilePage implements OnInit, ViewWillEnter {
   private api = inject(ApiService);

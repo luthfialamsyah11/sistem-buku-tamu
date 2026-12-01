@@ -1,0 +1,170 @@
+<ion-app>
+  <ion-menu
+    side="start"
+    menuId="admin-menu"
+    contentId="main-content"
+    [disabled]="!auth.user()"
+    type="overlay"
+    class="mobile-admin-menu"
+  >
+    <div class="ds-inner mobile-drawer-inner">
+      <div class="ds-brand-header">
+        <div class="ds-brand-info" (click)="navigate('/tabs/beranda', true)">
+          <div class="ds-logo-box">
+            <img src="assets/logo.png" alt="Logo Tirta Tarum" class="ds-logo-img" />
+          </div>
+          <div class="ds-brand-titles">
+            <h1 class="ds-app-name">Tirta Tarum</h1>
+            <span class="ds-app-sub">BUKU TAMU & RAPAT</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="ds-hide-btn"
+          (click)="closeMenu()"
+          title="Tutup Menu"
+        >
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+
+      <ng-container *ngTemplateOutlet="navBody; context: { mobile: true }"></ng-container>
+    </div>
+  </ion-menu>
+
+  <div class="app-layout-wrapper">
+    @if (auth.user() && !isLoginPage()) {
+      <aside class="desktop-sidebar" [class.collapsed]="auth.desktopSidebarHidden()">
+        <div class="ds-inner">
+          <div class="ds-brand-header">
+            <div class="ds-brand-info" (click)="navigate('/tabs/beranda', false)">
+              <div class="ds-logo-box">
+                <img src="assets/logo.png" alt="Logo Tirta Tarum" class="ds-logo-img" />
+              </div>
+              <div class="ds-brand-titles">
+                <h1 class="ds-app-name">Tirta Tarum</h1>
+                <span class="ds-app-sub">BUKU TAMU & RAPAT</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="ds-hide-btn"
+              (click)="auth.toggleDesktopSidebar()"
+              title="Sembunyikan Sidebar"
+            >
+              <ion-icon name="chevron-back-outline"></ion-icon>
+            </button>
+          </div>
+
+          <ng-container *ngTemplateOutlet="navBody; context: { mobile: false }"></ng-container>
+        </div>
+      </aside>
+    }
+
+    <div class="app-main-stage">
+      <ion-router-outlet id="main-content"></ion-router-outlet>
+    </div>
+  </div>
+</ion-app>
+
+<ng-template #navBody let-mobile="mobile">
+  <nav class="ds-nav-scroll">
+    <button
+      type="button"
+      class="ds-nav-item"
+      [class.active]="isActive('/tabs/beranda')"
+      (click)="navigate('/tabs/beranda', mobile)"
+    >
+      <ion-icon name="grid-outline"></ion-icon>
+      <span>Beranda</span>
+    </button>
+
+    <button
+      type="button"
+      class="ds-nav-item"
+      [class.active]="isActive('/tabs/tamu')"
+      (click)="navigate('/tabs/tamu', mobile)"
+    >
+      <ion-icon name="people-outline"></ion-icon>
+      <span>Buku Tamu</span>
+    </button>
+
+    <button
+      type="button"
+      class="ds-nav-item"
+      [class.active]="isActive('/tabs/rapat')"
+      (click)="navigate('/tabs/rapat', mobile)"
+    >
+      <ion-icon name="calendar-outline"></ion-icon>
+      <span>Rapat & Ruangan</span>
+    </button>
+
+    <button
+      type="button"
+      class="ds-nav-item"
+      [class.active]="isActive('/tabs/akun')"
+      (click)="navigate('/tabs/akun', mobile)"
+    >
+      <ion-icon name="person-circle-outline"></ion-icon>
+      <span>Akun Saya</span>
+    </button>
+
+    @if (auth.canManageRooms() || auth.canManageUsers() || auth.isAdmin()) {
+      <div class="ds-section-divider"></div>
+      <div class="ds-section-label">
+        {{ auth.isAdmin() ? 'PANEL KHUSUS ADMIN' : 'MENU & PENGATURAN' }}
+      </div>
+
+      @if (auth.canManageRooms()) {
+        <button
+          type="button"
+          class="ds-nav-item"
+          [class.active]="isActive('/ruangan')"
+          (click)="navigate('/ruangan', mobile)"
+        >
+          <ion-icon name="cube-outline"></ion-icon>
+          <span>Kelola Ruang Rapat</span>
+        </button>
+      }
+
+      @if (auth.canManageUsers()) {
+        <button
+          type="button"
+          class="ds-nav-item"
+          [class.active]="isActive('/pengguna')"
+          (click)="navigate('/pengguna', mobile)"
+        >
+          <ion-icon name="people-circle-outline"></ion-icon>
+          <span>Kelola Pengguna</span>
+        </button>
+      }
+
+      @if (auth.isAdmin()) {
+        <button
+          type="button"
+          class="ds-nav-item"
+          [class.active]="isActive('/it-support')"
+          (click)="navigate('/it-support', mobile)"
+        >
+          <ion-icon name="construct-outline"></ion-icon>
+          <span>IT Support</span>
+        </button>
+      }
+    }
+  </nav>
+
+  <div class="ds-footer">
+    <div class="ds-user-row" (click)="navigate('/tabs/akun', mobile)">
+      <div class="ds-user-avatar">{{ auth.user()?.name | initials }}</div>
+      <div class="ds-user-meta">
+        <h4 class="ds-user-name">{{ auth.user()?.name }}</h4>
+        <span class="ds-user-role">{{ roleLabel() }}</span>
+      </div>
+    </div>
+
+    <button type="button" class="ds-logout-btn" (click)="logout()">
+      <ion-icon name="log-out-outline"></ion-icon>
+      <span>Keluar dari Akun</span>
+    </button>
+  </div>
+</ng-template>

@@ -26,4 +26,3 @@ class Room extends Model
         return $this->hasMany(Meeting::class);
     }
 }
-

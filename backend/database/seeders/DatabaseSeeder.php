@@ -159,10 +159,10 @@ class DatabaseSeeder extends Seeder
                 'reporter_name' => 'Andi Wijaya',
                 'reporter_phone' => '081233445566',
                 'department' => 'Keuangan',
-                'complaint' => 'Printer kasir tidak bisa menarik kertas dan lampu indikator berkedip merah saat mencetak slip.',
+                'complaint' => 'Printer kasir macet, kertas nyangkut waktu cetak struk.',
                 'report_date' => $today,
                 'category' => 'hardware',
-                'damage_type' => 'Printer Macet / Paper Jam',
+                'damage_type' => 'Printer Macet',
                 'status' => 'pending',
             ]
         );
@@ -173,10 +173,10 @@ class DatabaseSeeder extends Seeder
                 'reporter_name' => 'Rini Kusuma',
                 'reporter_phone' => '085211223344',
                 'department' => 'Pelayanan Pelanggan',
-                'complaint' => 'Aplikasi billing muncul error koneksi database saat submit data pembayaran baru.',
+                'complaint' => 'Aplikasi billing tidak bisa simpan data pembayaran baru.',
                 'report_date' => $today,
                 'category' => 'software',
-                'damage_type' => 'Error Koneksi Database Aplikasi',
+                'damage_type' => 'Error Aplikasi Billing',
                 'status' => 'in_progress',
             ]
         );
@@ -187,10 +187,10 @@ class DatabaseSeeder extends Seeder
                 'reporter_name' => 'Ahmad Fauzi',
                 'reporter_phone' => '085712348899',
                 'department' => 'Umum & Logistik',
-                'complaint' => 'Komputer ruang logistik sering restart sendiri saat membuka laporan bulanan di Excel.',
+                'complaint' => 'PC ruang logistik sering restart sendiri saat dipakai kerja.',
                 'report_date' => $today,
                 'category' => 'hardware',
-                'damage_type' => 'PC Restart Mandiri / Power Supply Drop',
+                'damage_type' => 'PC Sering Restart',
                 'status' => 'resolved',
             ]
         );
@@ -201,10 +201,10 @@ class DatabaseSeeder extends Seeder
                 'reporter_name' => 'Bambang Irawan',
                 'reporter_phone' => '087899001122',
                 'department' => 'Teknik & Produksi',
-                'complaint' => 'Permintaan install ulang aplikasi CAD lisensi kantor pada workstation teknisi baru.',
+                'complaint' => 'Minta bantu install aplikasi CAD di komputer teknisi baru.',
                 'report_date' => $today,
                 'category' => 'software',
-                'damage_type' => 'Instalasi & Aktivasi Software CAD',
+                'damage_type' => 'Install Aplikasi CAD',
                 'status' => 'resolved',
             ]
         );

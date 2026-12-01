@@ -61,7 +61,7 @@
 
       <ion-button expand="block" [disabled]="loading()" (click)="submit()" class="login-submit-btn">
         @if (loading()) {
-          <ion-spinner name="crescent" style="width: 22px; height: 22px;"></ion-spinner>
+          <ion-spinner name="crescent" class="login-spinner"></ion-spinner>
         } @else {
           Login
         }

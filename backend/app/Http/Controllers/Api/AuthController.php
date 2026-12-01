@@ -18,7 +18,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $throttleKey = 'login:' . $request->ip() . ':' . $request->nip;
+        $throttleKey = 'login:'.$request->ip().':'.$request->nip;
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
